@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Fotos · RMD Vendas Auto</title>
+<style>body{font:16px system-ui;background:#0b0716;color:#f4f0ff;padding:24px}#log{white-space:pre-wrap;color:#b3a9cf}</style></head><body>
+<h2>Enviar fotos para os vídeos</h2><input type="file" id="f" accept="image/*" multiple><div id="log"></div>
+<script>
+const API="https://cxzzutbijljjteapowuv.supabase.co/functions/v1/va-midia", tok=location.hash.slice(1), log=t=>document.getElementById("log").textContent+=t+"\n";
+document.getElementById("f").onchange=async e=>{let i=0;for(const f of e.target.files){const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+const j=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({acao:"foto",tok,id:i,b64})}).then(r=>r.json()).catch(x=>({erro:String(x)}));log(f.name+": "+(j.ok?"enviada":"erro "+j.erro));i++}log("FIM")};
+</script></body></html>
