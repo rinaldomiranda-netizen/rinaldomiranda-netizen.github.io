@@ -64,6 +64,13 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:14px 0 6px;font-size:14.5px}.nota{col
 .msg{font-size:13px;margin:6px 0;min-height:1em}.msg.erro{color:var(--erro)}.msg.ok{color:var(--ok)}
 .entrar{max-width:412px;margin:12vh auto 0;padding:0 16px;text-align:center}.entrar .logo{margin:0 auto 14px;width:64px;height:64px;border-radius:20px}
 a{color:var(--rosa)}
+.tag.tt{color:#25f4ee;border-color:#25f4ee}
+.post video{width:100%;max-height:420px;border-radius:14px;background:#000;margin-top:10px;display:block}
+.folha{position:fixed;inset:0;z-index:50;background:rgba(5,2,12,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}
+.folha[hidden]{display:none}
+.folha .card{width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;background:var(--bg2)}
+@media (min-width:1000px){.folha{align-items:center}.folha .card{border-radius:22px}}
+.criador{display:flex;align-items:center;gap:10px;padding:8px 0}.criador img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--borda)}
 @media (min-width:1000px){
   body{font-size:15.5px;padding-bottom:0}
   #telaApp:not([hidden]){display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:auto auto 1fr auto;min-height:100vh}
@@ -100,7 +107,7 @@ a{color:var(--rosa)}
 <div id="telaApp" hidden>
 <header>
   <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="M12.5 10.5 10.5 14h3l-2 3.5"/></svg></div>
-  <div><h1 id="empresa">RMD Vendas Auto</h1><div class="sub">Afiliado automático · Shopee + Instagram</div></div>
+  <div><h1 id="empresa">RMD Vendas Auto</h1><div class="sub">Afiliado automático · Shopee + TikTok + Instagram</div></div>
   <span class="vivo"><span class="pt" id="ptAuto"></span><span id="txAuto">…</span></span>
 </header>
 <nav class="menu" id="menu"></nav>
@@ -133,7 +140,12 @@ a{color:var(--rosa)}
     <div class="dois"><button class="btn" id="btIg">Conectar Instagram</button><button class="btn perigo" id="btIgSair">Desligar</button></div><p class="msg" id="msgIg"></p></div>
   <div class="card"><h2>Vitrine (link da bio)</h2><p class="nota">Coloque este endereço na bio do Instagram. Cada post diz "produto nº X", e a pessoa acha o produto na vitrine. Cada clique é contado.</p>
     <div class="campo"><input id="urlVitrine" readonly></div><div class="dois"><button class="btn" id="btCopiar">Copiar endereço</button><a class="btn sec" id="btAbrirVit" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Abrir vitrine</a></div></div>
-  <div class="card"><h2>TikTok</h2><p class="nota">Próxima etapa: vídeos curtos com a voz do Gemini, deixados prontos no seu TikTok para você só tocar em publicar. O TikTok só libera a publicação totalmente automática para aplicativos que passam pela auditoria dele.</p></div>
+  <div class="card"><h2>TikTok</h2><p class="nota" id="stTt"></p>
+    <ol class="passos"><li>No site de desenvolvedor do TikTok, abra o app <b>RMD Vendas Auto</b> › <b>Sandbox</b> e copie a <b>Client Key</b> e o <b>Client Secret</b>.</li><li>Cole aqui e toque em Salvar chaves (elas vão direto para a nuvem e não aparecem mais).</li><li>Toque em <b>Conectar TikTok</b> e autorize com a sua conta.</li></ol>
+    <div class="campo"><label for="ttCk">Client Key</label><input id="ttCk" type="password" autocomplete="off"></div>
+    <div class="campo"><label for="ttCs">Client Secret</label><input id="ttCs" type="password" autocomplete="off"></div>
+    <div class="tres"><button class="btn sec" id="btTtChaves">Salvar chaves</button><button class="btn" id="btTtCon">Conectar TikTok</button><button class="btn perigo" id="btTtSair">Desligar</button></div><p class="msg" id="msgTt"></p>
+    <p class="nota">Enquanto o TikTok não aprova o aplicativo, os vídeos entram como <b>privados (só você)</b> ou como rascunho para você publicar pelo celular.</p></div>
 </section>
 <section class="p" id="p-ajustes">
   <div class="card"><h2>Piloto automático</h2>
@@ -157,6 +169,20 @@ a{color:var(--rosa)}
     <div id="devArea" hidden><div id="devAbas"></div></div></div>
 </section>
 </main>
+<div class="folha" id="folhaTt" hidden><div class="card">
+  <h2>Postar no TikTok</h2><div class="criador" id="ttCriador"><small class="nota">Carregando sua conta…</small></div>
+  <video id="ttVid" controls playsinline style="width:100%;max-height:340px;border-radius:14px;background:#000"></video>
+  <div class="campo"><label for="ttTitulo">Legenda</label><textarea id="ttTitulo" maxlength="2200"></textarea></div>
+  <div class="campo"><label for="ttPriv">Quem pode ver este vídeo</label><select id="ttPriv"><option value="">Escolha…</option></select></div>
+  <label class="chave"><span>Permitir comentários</span><input type="checkbox" id="ttCom"></label>
+  <label class="chave"><span>Permitir dueto</span><input type="checkbox" id="ttDueto"></label>
+  <label class="chave"><span>Permitir costura (stitch)</span><input type="checkbox" id="ttCost"></label>
+  <label class="chave"><span><b>Conteúdo comercial</b><br><small class="nota">Ligado: é propaganda de produto de terceiro (afiliado Shopee). O TikTok mostra "Conteúdo pago".</small></span><input type="checkbox" id="ttMarca" checked></label>
+  <label class="chave"><span>Marcar como feito com ajuda de IA</span><input type="checkbox" id="ttIa" checked></label>
+  <label class="chave"><span><b>Mandar como rascunho</b><br><small class="nota">O vídeo vai para as notificações do TikTok e você publica pelo celular.</small></span><input type="checkbox" id="ttRasc"></label>
+  <p class="nota" id="ttConsent">Ao postar, você concorda com a <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Política de Conteúdo de Marca</a> e a <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Confirmação de Uso de Música</a> do TikTok. O vídeo pode levar alguns minutos para aparecer no perfil.</p>
+  <div class="dois"><button class="btn sec" id="btTtFechar">Cancelar</button><button class="btn" id="btTtPostar">Postar</button></div><p class="msg" id="msgTtPost"></p>
+</div></div>
 <p class="nota" style="text-align:center;max-width:700px;margin:18px auto;padding:0 16px">As propagandas levam #publi e #linkdeafiliado, como pede o CONAR. Siga as regras de cada plataforma; postar demais ou repetir conteúdo reduz o alcance.</p>
 </div>
 <script>
@@ -220,28 +246,32 @@ function desenhar() {
   $("resumoConex").innerHTML = linha("linear-gradient(135deg,#ff7a3d,#ee4d2d)", "S", "Shopee Afiliados", c.shopee, c.shopee ? "Buscando os mais vendidos a cada 6 horas" : "Precisa do App ID e do Secret (aba Ligações)")
     + linha("linear-gradient(135deg,#feda75,#d62976,#4f5bd5)", "I", "Instagram", c.instagram, c.instagram ? "@" + esc(c.ig_usuario || "") + " · publica nos horários" : "Precisa do token da conta profissional")
     + linha("linear-gradient(135deg,#4285f4,#9b72cb)", "G", "Gemini", c.gemini, c.gemini ? "Escreve as propagandas" : "Sem chave do Gemini na nuvem")
-    + linha("linear-gradient(135deg,#25f4ee,#fe2c55)", "T", "TikTok", false, "Próxima etapa (vídeos com narração)");
+    + linha("linear-gradient(135deg,#25f4ee,#fe2c55)", "T", "TikTok", c.tiktok, c.tiktok ? "@" + esc(c.tt_usuario || "") + " · vídeos com narração" : (c.tiktok_chaves ? "Toque em Conectar TikTok (aba Ligações)" : "Precisa da Client Key e do Secret"));
+  $("stTt").innerHTML = c.tiktok ? `<span class="tag ok">ligado</span> ${esc(c.tt_usuario || "")}` : c.tiktok_chaves ? `<span class="tag esp">chaves salvas · falta conectar a conta</span>` : `<span class="tag esp">falta ligar</span>`;
   $("log").innerHTML = (D.log || []).map(l => `<div>${esc(l)}</div>`).join("") || `<div class="vazio">Nada ainda. Assim que a Shopee for ligada, o sistema começa a trabalhar sozinho de hora em hora.</div>`;
   $("stShopee").innerHTML = c.shopee ? `<span class="tag ok">ligada</span> As chaves estão guardadas na nuvem.` : `<span class="tag esp">falta ligar</span>`;
   $("stIg").innerHTML = c.instagram ? `<span class="tag ok">ligado</span> @${esc(c.ig_usuario || "")}` : `<span class="tag esp">falta ligar</span>`;
   posts(); produtos(); ajustes();
 }
 
-const ST = { aguardando: ["esp", "esperando aprovação"], aprovado: ["ok", "aprovada"], publicado: ["ig", "publicada"], erro: ["erro", "erro"] };
+const ST = { sem_video: ["esp", "fazendo o vídeo no PC"], aguardando: ["esp", "esperando aprovação"], aprovado: ["ok", "aprovada"], publicado: ["ig", "publicada"], erro: ["erro", "erro"] };
 function posts() {
   const L = D.posts;
   $("listaPosts").innerHTML = L.map(p => { const pr = p.va_produtos || {}, st = ST[p.status] || ["", p.status];
     return `<div class="post ${p.status}"><div class="topo"><img src="${esc(pr.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="info" style="flex:1;min-width:0">
       <b style="display:block;font-size:14px">nº ${esc(pr.num)} · ${esc(pr.nome)}</b><small class="nota" style="margin:2px 0">${reais(pr.preco)} · ${p.status === "publicado" ? "publicada " + hora(p.publicado_em) : "agendada " + hora(p.agendado_para)}</small>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${st[0]}">${st[1]}</span><span class="tag ig">Instagram</span></div></div></div>
-      ${p.erro && p.status === "erro" ? `<p class="msg erro">${esc(p.erro)}</p>` : ""}
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${st[0]}">${st[1]}</span>${p.plataforma === "tiktok" ? `<span class="tag tt">TikTok · vídeo</span>` : `<span class="tag ig">Instagram</span>`}</div></div></div>
+      ${p.erro && (p.status === "erro" || p.plataforma === "tiktok") ? `<p class="msg erro">${esc(p.erro)}</p>` : ""}
+      ${p.video_url ? `<video src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>` : ""}
       <pre data-leg="${p.id}">${esc(p.legenda)}</pre>
-      ${p.status === "publicado" ? "" : `<div class="tres">${p.status !== "aprovado" ? `<button class="btn" data-p="aprovar" data-id="${p.id}">Aprovar</button>` : `<button class="btn sec" data-p="agora" data-id="${p.id}">Publicar agora</button>`}
+      ${p.status === "publicado" ? "" : p.plataforma === "tiktok" ? `<div class="tres">${p.video_url ? `<button class="btn" data-p="tiktok" data-id="${p.id}">Postar no TikTok</button>` : `<button class="btn sec" disabled>Aguardando vídeo</button>`}
+        <button class="btn sec" data-p="editar" data-id="${p.id}">Editar texto</button><button class="btn perigo" data-p="cortar" data-id="${p.id}">Cortar</button></div>` : `<div class="tres">${p.status !== "aprovado" ? `<button class="btn" data-p="aprovar" data-id="${p.id}">Aprovar</button>` : `<button class="btn sec" data-p="agora" data-id="${p.id}">Publicar agora</button>`}
         <button class="btn sec" data-p="editar" data-id="${p.id}">Editar texto</button><button class="btn perigo" data-p="cortar" data-id="${p.id}">Cortar</button></div>`}</div>`; }).join("")
     || `<p class="vazio">Nenhuma postagem ainda. Com a Shopee ligada, toque em "Preparar as de hoje".</p>`;
   $("listaPosts").querySelectorAll("[data-p]").forEach(b => b.onclick = () => acaoPost(b.dataset.p, +b.dataset.id, b));
 }
 async function acaoPost(fazer, id, b) {
+  if (fazer === "tiktok") return abrirFolhaTt(id);
   if (fazer === "editar") { const pre = document.querySelector(`[data-leg="${id}"]`); const ta = document.createElement("textarea"); ta.value = pre.textContent;
     const box = document.createElement("div"); box.className = "campo"; box.append(ta); const ok = document.createElement("button"); ok.className = "btn"; ok.textContent = "Salvar texto"; box.append(ok); pre.replaceWith(box); b.hidden = true;
     ok.onclick = async () => { try { await api({ acao: "post", id, fazer: "legenda", legenda: ta.value }); await carregar(); } catch (e) { msg("msgFila", e.message, "erro"); } }; return; }
@@ -290,6 +320,37 @@ $("btIg").onclick = async () => { msg("msgIg", "Conferindo com o Instagram…");
   catch (e) { msg("msgIg", e.message, "erro"); } };
 for (const [bt, qual, m] of [["btShopeeSair", "shopee", "msgShopee"], ["btIgSair", "instagram", "msgIg"]])
   $(bt).onclick = async e => { const b = e.target; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "Tocar de novo"; return; } try { await api({ acao: "desconectar", qual }); msg(m, "Desligado.", "ok"); b.dataset.ok = ""; b.textContent = "Desligar"; await carregar(); } catch (x) { msg(m, x.message, "erro"); } };
+$("btTtChaves").onclick = async () => { msg("msgTt", "Salvando…");
+  try { await api({ acao: "salvar_tiktok", client_key: $("ttCk").value, client_secret: $("ttCs").value }); $("ttCk").value = ""; $("ttCs").value = ""; msg("msgTt", "Chaves salvas. Agora toque em Conectar TikTok.", "ok"); await carregar(); }
+  catch (e) { msg("msgTt", e.message, "erro"); } };
+$("btTtCon").onclick = async () => { msg("msgTt", "Abrindo o TikTok…"); try { const j = await api({ acao: "tiktok_url" }); location.href = j.url; } catch (e) { msg("msgTt", e.message, "erro"); } };
+$("btTtSair").onclick = async e => { const b = e.target; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "Tocar de novo"; return; } try { await api({ acao: "desconectar", qual: "tiktok" }); msg("msgTt", "Desligado.", "ok"); b.dataset.ok = ""; b.textContent = "Desligar"; await carregar(); } catch (x) { msg("msgTt", x.message, "erro"); } };
+const PRIV = { PUBLIC_TO_EVERYONE: "Todo mundo", MUTUAL_FOLLOW_FRIENDS: "Amigos", FOLLOWER_OF_CREATOR: "Seguidores", SELF_ONLY: "Só eu (privado)" };
+let POST_TT = 0, CRIADOR = null;
+async function abrirFolhaTt(id) {
+  const p = D.posts.find(x => x.id === id); if (!p) return; POST_TT = id;
+  $("ttVid").src = p.video_url; $("ttTitulo").value = p.legenda || ""; msg("msgTtPost", "");
+  for (const k of ["ttCom", "ttDueto", "ttCost", "ttRasc"]) $(k).checked = false;
+  $("ttPriv").innerHTML = `<option value="">Escolha…</option>`; $("folhaTt").hidden = false;
+  if (!D.conexoes.tiktok) { $("ttCriador").innerHTML = `<p class="msg erro">Conecte o TikTok primeiro (aba Ligações).</p>`; $("btTtPostar").disabled = true; return; }
+  $("btTtPostar").disabled = false; $("ttCriador").innerHTML = `<small class="nota">Carregando sua conta…</small>`;
+  try { const j = await api({ acao: "tiktok_criador" }); CRIADOR = j.criador || {};
+    $("ttCriador").innerHTML = `${CRIADOR.creator_avatar_url ? `<img src="${esc(CRIADOR.creator_avatar_url)}" alt="">` : ""}<div><b>${esc(CRIADOR.creator_nickname || CRIADOR.creator_username || "")}</b><small class="nota" style="display:block;margin:0">Postando nesta conta do TikTok</small></div>`;
+    $("ttPriv").innerHTML = `<option value="">Escolha…</option>` + (CRIADOR.privacy_level_options || []).map(o => `<option value="${esc(o)}">${esc(PRIV[o] || o)}</option>`).join("");
+    for (const [k, f] of [["ttCom", "comment_disabled"], ["ttDueto", "duet_disabled"], ["ttCost", "stitch_disabled"]]) { $(k).disabled = !!CRIADOR[f]; if (CRIADOR[f]) $(k).checked = false; }
+  } catch (e) { $("ttCriador").innerHTML = `<p class="msg erro">${esc(e.message)}</p>`; $("btTtPostar").disabled = true; }
+}
+$("btTtFechar").onclick = () => { $("folhaTt").hidden = true; $("ttVid").pause(); };
+$("ttRasc").onchange = () => { $("ttPriv").disabled = $("ttRasc").checked; };
+$("btTtPostar").onclick = async () => {
+  const rasc = $("ttRasc").checked;
+  if (!rasc && !$("ttPriv").value) { msg("msgTtPost", "Escolha quem pode ver o vídeo.", "erro"); return; }
+  msg("msgTtPost", "Enviando o vídeo ao TikTok…"); $("btTtPostar").disabled = true;
+  try { await api({ acao: "tiktok_postar", id: POST_TT, titulo: $("ttTitulo").value, privacidade: rasc ? "SELF_ONLY" : $("ttPriv").value, rascunho: rasc,
+      sem_comentario: !$("ttCom").checked, sem_dueto: !$("ttDueto").checked, sem_costurar: !$("ttCost").checked, marca_terceiro: $("ttMarca").checked, marca_propria: false, ia: $("ttIa").checked });
+    msg("msgTtPost", rasc ? "Enviado como rascunho. Abra as notificações do TikTok no celular para publicar." : "Enviado! Pode levar alguns minutos para aparecer no seu perfil.", "ok");
+    setTimeout(() => { $("folhaTt").hidden = true; carregar(); }, 2200);
+  } catch (e) { msg("msgTtPost", e.message, "erro"); } finally { $("btTtPostar").disabled = false; } };
 $("urlVitrine").value = VITRINE; $("btAbrirVit").href = VITRINE;
 $("btCopiar").onclick = async () => { try { await navigator.clipboard.writeText(VITRINE); $("btCopiar").textContent = "Copiado"; } catch (e) { $("urlVitrine").select(); } setTimeout(() => $("btCopiar").textContent = "Copiar endereço", 1600); };
 

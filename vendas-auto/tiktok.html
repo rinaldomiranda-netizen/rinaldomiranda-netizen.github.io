@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conectando o TikTok · RMD Vendas Auto</title><link rel="icon" href="icone-192.png">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 "Segoe UI",Inter,system-ui,sans-serif;color:#f4f0ff;background:radial-gradient(900px 500px at 50% -10%,#1c0f33,#0b0716 65%)}
+.card{max-width:420px;margin:16px;padding:26px 22px;text-align:center;background:rgba(24,14,44,.7);border:1px solid rgba(255,255,255,.12);border-radius:22px;box-shadow:0 10px 36px rgba(0,0,0,.3)}
+.logo{width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;font-weight:900;font-size:28px;background:linear-gradient(135deg,#25f4ee,#fe2c55)}
+.ok{color:#22e39a}.erro{color:#ff5d73}
+a.btn{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#ff7a3d,#ff3d9a 55%,#8b5cff)}
+</style></head><body>
+<div class="card"><div class="logo">T</div><h2 style="margin:0 0 6px">TikTok</h2><p id="t">Conectando sua conta…</p>
+<a class="btn" href="./">Voltar ao painel</a></div>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), t = document.getElementById("t");
+  history.replaceState(null, "", location.pathname);
+  if (q.get("error")) { t.className = "erro"; t.textContent = "A conexão foi cancelada no TikTok. Volte ao painel e tente de novo."; return; }
+  if (!q.get("code")) { t.textContent = "Esta página recebe a autorização do TikTok. Abra o painel e toque em Conectar TikTok."; return; }
+  try {
+    const r = await fetch("https://cxzzutbijljjteapowuv.supabase.co/functions/v1/vendas-auto", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao: "tiktok_codigo", code: q.get("code"), state: q.get("state") }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.erro) throw new Error(j.erro || "Falhou");
+    t.className = "ok"; t.textContent = "TikTok conectado" + (j.usuario ? ": " + j.usuario : "") + ". Pode voltar ao painel.";
+    setTimeout(() => location.href = "./", 2500);
+  } catch (e) { t.className = "erro"; t.textContent = e.message; }
+})();
+</script></body></html>
