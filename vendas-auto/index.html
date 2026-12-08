@@ -112,6 +112,8 @@ a{color:var(--rosa)}
 </header>
 <nav class="menu" id="menu"></nav>
 <main>
+<div class="card" id="avisoSenha" hidden style="grid-column:1/-1;border-color:var(--erro);margin-bottom:14px"><h2 style="color:var(--erro)">Troque a senha do painel</h2>
+  <p class="nota" style="margin:0">O painel ainda está com a senha inicial. Qualquer pessoa que souber o endereço poderia tentar entrar. Vá em <b>Ajustes › Senha do painel</b> e crie uma senha só sua.</p></div>
 <section class="p" id="p-inicio">
   <div class="card"><h2>Resultados</h2><div class="kpis" id="kpis"></div>
     <p class="nota" style="margin-top:10px">A comissão em reais aparece no painel de afiliado da Shopee. Aqui você vê os cliques que saem da sua vitrine (link da bio) e o que foi publicado.</p></div>
@@ -251,18 +253,23 @@ function desenhar() {
   $("log").innerHTML = (D.log || []).map(l => `<div>${esc(l)}</div>`).join("") || `<div class="vazio">Nada ainda. Assim que a Shopee for ligada, o sistema começa a trabalhar sozinho de hora em hora.</div>`;
   $("stShopee").innerHTML = c.shopee ? `<span class="tag ok">ligada</span> As chaves estão guardadas na nuvem.` : `<span class="tag esp">falta ligar</span>`;
   $("stIg").innerHTML = c.instagram ? `<span class="tag ok">ligado</span> @${esc(c.ig_usuario || "")}` : `<span class="tag esp">falta ligar</span>`;
+  $("avisoSenha").hidden = !D.senha_padrao;
   posts(); produtos(); ajustes();
 }
 
-const ST = { sem_video: ["esp", "fazendo o vídeo no PC"], aguardando: ["esp", "esperando aprovação"], aprovado: ["ok", "aprovada"], publicado: ["ig", "publicada"], erro: ["erro", "erro"] };
+const ST = { sem_video: ["esp", "fazendo o vídeo no PC"], rascunho: ["ok", "no TikTok (rascunho)"], aguardando: ["esp", "esperando aprovação"], aprovado: ["ok", "aprovada"], publicado: ["ig", "publicada"], erro: ["erro", "erro"] };
 function posts() {
   const L = D.posts;
-  $("listaPosts").innerHTML = L.map(p => { const pr = p.va_produtos || {}, st = ST[p.status] || ["", p.status];
+  $("listaPosts").innerHTML = L.map(p => { const pr = p.va_produtos || {}, st = (p.plataforma === "tiktok" && p.status === "publicado" && !D.ajustes.tiktok_publico) ? ST.rascunho : (ST[p.status] || ["", p.status]);
     return `<div class="post ${p.status}"><div class="topo"><img src="${esc(pr.imagem)}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="info" style="flex:1;min-width:0">
       <b style="display:block;font-size:14px">nº ${esc(pr.num)} · ${esc(pr.nome)}</b><small class="nota" style="margin:2px 0">${reais(pr.preco)} · ${p.status === "publicado" ? "publicada " + hora(p.publicado_em) : "agendada " + hora(p.agendado_para)}</small>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag ${st[0]}">${st[1]}</span>${p.plataforma === "tiktok" ? `<span class="tag tt">TikTok · vídeo</span>` : `<span class="tag ig">Instagram</span>`}</div></div></div>
       ${p.erro && (p.status === "erro" || p.plataforma === "tiktok") ? `<p class="msg erro">${esc(p.erro)}</p>` : ""}
-      ${p.video_url ? `<video src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>` : ""}
+      ${p.video_url ? `<video src="${esc(p.video_url)}" controls playsinline preload="metadata"></video>
+        <p class="nota" style="margin:8px 0 4px">Postar também no <b>Shopee Vídeo</b> (com o carrinho do produto): baixe o vídeo, abra o app da Shopee › Vídeo › Postar, marque o produto e cole a legenda.</p>
+        <div class="tres"><a class="btn sec" href="${esc(p.video_url)}" download="rmd-video-${p.id}.mp4" style="text-align:center;text-decoration:none">Baixar vídeo</a>
+        <button class="btn sec" data-p="copiar" data-id="${p.id}">Copiar legenda</button>
+        ${pr.link_afiliado ? `<a class="btn sec" href="${esc(pr.link_afiliado)}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Abrir produto</a>` : ""}</div>` : ""}
       <pre data-leg="${p.id}">${esc(p.legenda)}</pre>
       ${p.status === "publicado" ? "" : p.plataforma === "tiktok" ? `<div class="tres">${p.video_url ? `<button class="btn" data-p="tiktok" data-id="${p.id}">Postar no TikTok</button>` : `<button class="btn sec" disabled>Aguardando vídeo</button>`}
         <button class="btn sec" data-p="editar" data-id="${p.id}">Editar texto</button><button class="btn perigo" data-p="cortar" data-id="${p.id}">Cortar</button></div>` : `<div class="tres">${p.status !== "aprovado" ? `<button class="btn" data-p="aprovar" data-id="${p.id}">Aprovar</button>` : `<button class="btn sec" data-p="agora" data-id="${p.id}">Publicar agora</button>`}
@@ -272,6 +279,7 @@ function posts() {
 }
 async function acaoPost(fazer, id, b) {
   if (fazer === "tiktok") return abrirFolhaTt(id);
+  if (fazer === "copiar") { const p = D.posts.find(x => x.id === id); try { await navigator.clipboard.writeText(p.legenda || ""); b.textContent = "Copiada"; } catch (e) { b.textContent = "Não copiou"; } setTimeout(() => b.textContent = "Copiar legenda", 1600); return; }
   if (fazer === "editar") { const pre = document.querySelector(`[data-leg="${id}"]`); const ta = document.createElement("textarea"); ta.value = pre.textContent;
     const box = document.createElement("div"); box.className = "campo"; box.append(ta); const ok = document.createElement("button"); ok.className = "btn"; ok.textContent = "Salvar texto"; box.append(ok); pre.replaceWith(box); b.hidden = true;
     ok.onclick = async () => { try { await api({ acao: "post", id, fazer: "legenda", legenda: ta.value }); await carregar(); } catch (e) { msg("msgFila", e.message, "erro"); } }; return; }
