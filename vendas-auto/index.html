@@ -337,11 +337,16 @@ async function abrirFolhaTt(id) {
   try { const j = await api({ acao: "tiktok_criador" }); CRIADOR = j.criador || {};
     $("ttCriador").innerHTML = `${CRIADOR.creator_avatar_url ? `<img src="${esc(CRIADOR.creator_avatar_url)}" alt="">` : ""}<div><b>${esc(CRIADOR.creator_nickname || CRIADOR.creator_username || "")}</b><small class="nota" style="display:block;margin:0">Postando nesta conta do TikTok</small></div>`;
     $("ttPriv").innerHTML = `<option value="">Escolha…</option>` + (CRIADOR.privacy_level_options || []).map(o => `<option value="${esc(o)}">${esc(PRIV[o] || o)}</option>`).join("");
+    regraMarca();
     for (const [k, f] of [["ttCom", "comment_disabled"], ["ttDueto", "duet_disabled"], ["ttCost", "stitch_disabled"]]) { $(k).disabled = !!CRIADOR[f]; if (CRIADOR[f]) $(k).checked = false; }
   } catch (e) { $("ttCriador").innerHTML = `<p class="msg erro">${esc(e.message)}</p>`; $("btTtPostar").disabled = true; }
 }
 $("btTtFechar").onclick = () => { $("folhaTt").hidden = true; $("ttVid").pause(); };
 $("ttRasc").onchange = () => { $("ttPriv").disabled = $("ttRasc").checked; };
+function regraMarca() { const so = [...$("ttPriv").options].find(o => o.value === "SELF_ONLY"); if (!so) return;
+  so.disabled = $("ttMarca").checked; so.textContent = $("ttMarca").checked ? "Só eu (privado) — indisponível para conteúdo comercial" : "Só eu (privado)";
+  if ($("ttMarca").checked && $("ttPriv").value === "SELF_ONLY") $("ttPriv").value = ""; }
+$("ttMarca").onchange = regraMarca;
 $("btTtPostar").onclick = async () => {
   const rasc = $("ttRasc").checked;
   if (!rasc && !$("ttPriv").value) { msg("msgTtPost", "Escolha quem pode ver o vídeo.", "erro"); return; }
