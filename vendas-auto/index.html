@@ -323,7 +323,7 @@ for (const [bt, qual, m] of [["btShopeeSair", "shopee", "msgShopee"], ["btIgSair
 $("btTtChaves").onclick = async () => { msg("msgTt", "Salvando…");
   try { await api({ acao: "salvar_tiktok", client_key: $("ttCk").value, client_secret: $("ttCs").value }); $("ttCk").value = ""; $("ttCs").value = ""; msg("msgTt", "Chaves salvas. Agora toque em Conectar TikTok.", "ok"); await carregar(); }
   catch (e) { msg("msgTt", e.message, "erro"); } };
-$("btTtCon").onclick = async () => { msg("msgTt", "Abrindo o TikTok…"); try { const j = await api({ acao: "tiktok_url" }); location.href = j.url; } catch (e) { msg("msgTt", e.message, "erro"); } };
+$("btTtCon").onclick = async () => { msg("msgTt", "Abrindo o TikTok…"); try { if ($("ttCk").value.trim() && $("ttCs").value.trim()) { await api({ acao: "salvar_tiktok", client_key: $("ttCk").value, client_secret: $("ttCs").value }); $("ttCk").value = ""; $("ttCs").value = ""; } const j = await api({ acao: "tiktok_url" }); location.href = j.url; } catch (e) { msg("msgTt", e.message, "erro"); } };
 $("btTtSair").onclick = async e => { const b = e.target; if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = "Tocar de novo"; return; } try { await api({ acao: "desconectar", qual: "tiktok" }); msg("msgTt", "Desligado.", "ok"); b.dataset.ok = ""; b.textContent = "Desligar"; await carregar(); } catch (x) { msg("msgTt", x.message, "erro"); } };
 const PRIV = { PUBLIC_TO_EVERYONE: "Todo mundo", MUTUAL_FOLLOW_FRIENDS: "Amigos", FOLLOWER_OF_CREATOR: "Seguidores", SELF_ONLY: "Só eu (privado)" };
 let POST_TT = 0, CRIADOR = null;
