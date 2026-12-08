@@ -9,7 +9,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 "Se
 a.btn{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(135deg,#ff7a3d,#ff3d9a 55%,#8b5cff)}
 </style></head><body>
 <div class="card"><div class="logo">T</div><h2 style="margin:0 0 6px">TikTok</h2><p id="t">Conectando sua conta…</p>
-<a class="btn" href="./">Voltar ao painel</a></div>
+<a class="btn" href="https://rmd-vendasauto.github.io/">Voltar ao painel</a></div>
 <script>
 (async () => {
   const q = new URLSearchParams(location.search), t = document.getElementById("t");
@@ -22,7 +22,7 @@ a.btn{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:14px;
     const j = await r.json().catch(() => ({}));
     if (!r.ok || j.erro) throw new Error(j.erro || "Falhou");
     t.className = "ok"; t.textContent = "TikTok conectado" + (j.usuario ? ": " + j.usuario : "") + ". Pode voltar ao painel.";
-    setTimeout(() => location.href = "./", 2500);
+    setTimeout(() => location.href = "https://rmd-vendasauto.github.io/", 2500);
   } catch (e) { t.className = "erro"; t.textContent = e.message; }
 })();
 </script></body></html>
