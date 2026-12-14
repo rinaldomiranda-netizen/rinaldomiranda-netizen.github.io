@@ -138,7 +138,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.query
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();return}if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen();if(e.key.toLowerCase()==='v')setTool('select');if(e.key.toLowerCase()==='r')setTool('rect');if(e.key.toLowerCase()==='p')setTool('poly');if(e.key.toLowerCase()==='f')openOutput();if(e.key===' '&&mediaType==='video'){e.preventDefault();$('playPause').click()}});
 window.addEventListener('beforeunload',()=>{if(channel)channel.close();if(mediaURL)URL.revokeObjectURL(mediaURL)});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=3',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
 })();
 </script>
 </body></html>
