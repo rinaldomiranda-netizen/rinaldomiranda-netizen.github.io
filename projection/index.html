@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18"><meta name="description" content="RMD Projection Studio — editor de máscaras para projeção.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<title>RMD Projection Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#273449;--muted:#93a4bb;--cyan:#22d3ee;--violet:#8b5cf6;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#172554 0,transparent 45%),var(--bg);color:#eef5ff;font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{height:68px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0b1220eF;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#07111e;font-size:20px;font-weight:900}.sub{font-size:11px;color:var(--muted);font-weight:500}
+button,.filebtn{border:1px solid #34445c;background:#182337;color:#e8f2ff;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer;font-size:13px}button:hover,.filebtn:hover{border-color:var(--cyan)}button.primary{background:linear-gradient(100deg,#0891b2,#6d28d9);border:0;color:white}button:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:1500px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px}.stagePanel,.side{background:#101827;border:1px solid var(--line);border-radius:16px;overflow:hidden}.toolbar{padding:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}.toolgroup{display:flex;gap:6px;flex-wrap:wrap}.tool.active{border-color:var(--cyan);background:#083344;color:#a5f3fc}.stage{padding:14px;min-height:420px;display:grid;place-items:center;background-color:#080c14;background-image:linear-gradient(45deg,#101827 25%,transparent 25%),linear-gradient(-45deg,#101827 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#101827 75%),linear-gradient(-45deg,transparent 75%,#101827 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+canvas{display:block;max-width:100%;max-height:calc(100vh - 210px);touch-action:none;border:1px solid #334155;background:#070b12;box-shadow:0 12px 38px #0008}.empty{color:var(--muted);text-align:center;padding:45px 20px}.empty strong{display:block;color:#e5efff;font-size:20px;margin-bottom:8px}
+.side{padding:16px;height:max-content}.side h2{font-size:15px;margin:0 0 14px}.section{padding:14px 0;border-top:1px solid var(--line)}.section:first-of-type{border-top:0}.section label{display:block;color:#cbd5e1;font-size:12px;font-weight:700;margin-bottom:8px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row button{flex:1}.wide{width:100%}input[type=range]{width:100%;accent-color:var(--cyan)}input[type=file]{display:none}.status{color:var(--green);font-size:12px;margin-top:8px;min-height:18px}.kbd{color:#a5b4fc;font-size:11px}
+#projection{display:none;position:fixed;inset:0;background:#000;z-index:20;align-items:center;justify-content:center}#projection.on{display:flex}#projection canvas{border:0;max-width:100vw;max-height:100vh;box-shadow:none}#exitProjection{position:fixed;top:14px;right:14px;z-index:22;display:none}#projection.on+#exitProjection{display:block}
+footer{padding:0 18px 18px;color:#64748b;font-size:11px;text-align:center}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.side{order:2}.stage{min-height:300px;padding:8px}canvas{max-height:58vh}header{height:60px;padding:0 12px}.brand{font-size:14px}.sub{display:none}.toolbar{padding:9px}.toolbar button{padding:9px 10px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">P</div><div>RMD Projection Studio<div class="sub">MÁSCARAS • MÍDIA • PROJEÇÃO</div></div></div><button id="installBtn" hidden>＋ Instalar app</button></header>
+<main id="editor">
+<section class="stagePanel">
+ <div class="toolbar">
+  <label class="filebtn" for="mediaFile">＋ Abrir imagem/vídeo</label><input id="mediaFile" type="file" accept="image/*,video/*">
+  <div class="toolgroup"><button class="tool active" data-tool="select">↖ Ajustar</button><button class="tool" data-tool="rect">▱ Retângulo</button><button class="tool" data-tool="poly">⬡ Contorno</button></div>
+  <button id="finishPoly" disabled>Concluir contorno</button><button id="undo" disabled>↶ Desfazer</button><button id="resetMask" disabled>Limpar máscara</button>
+ </div>
+ <div class="stage" id="stage"><div class="empty" id="empty"><strong>Prepare sua projeção</strong>Abra uma imagem ou vídeo e desenhe a área onde a luz deverá aparecer.<div class="hint" style="margin-top:12px">No celular: toque para criar os pontos do contorno. Arraste os pontos para ajustar.</div></div><canvas id="editCanvas" hidden width="1280" height="720"></canvas></div>
+</section>
+<aside class="side">
+ <h2>Controles do projeto</h2>
+ <div class="section"><label>VISUALIZAÇÃO</label><button class="primary wide" id="projectBtn" disabled>▶ Abrir projeção em tela cheia</button><p class="hint">Use a opção de espelhamento ou uma tela externa HDMI no Android/computador para enviar a projeção ao projetor.</p></div>
+ <div class="section"><label>OPACIDADE DA MÍDIA <span id="opacityVal">100%</span></label><input id="opacity" type="range" min="10" max="100" value="100"></div>
+ <div class="section"><label>FERRAMENTAS</label><div class="row"><button id="gridBtn">Grade: ligada</button><button id="testBtn">Padrão de teste</button></div><p class="hint">A máscara limita a imagem à área marcada. Ajuste os vértices arrastando-os.</p></div>
+ <div class="section"><label>PROJETO</label><div class="row"><button id="saveBtn" disabled>Salvar projeto</button><button id="openBtn">Abrir projeto</button></div><input id="projectFile" type="file" accept="application/json,.json"><p class="hint">O projeto é guardado no aparelho. Ao abrir em outro dispositivo, selecione novamente a mídia original.</p></div>
+ <div class="section"><label>ATALHOS</label><div class="hint">Contorno: toque em cada canto e conclua.<br>Retângulo: arraste na tela.<br>Ajustar: arraste os pontos.<br><span class="kbd">ESC</span> sai da projeção.</div><div class="status" id="status">Aguardando mídia.</div></div>
+</aside>
+</main>
+<footer>Processamento local no navegador. A mídia escolhida não é enviada para servidores.</footer>
+<div id="projection"><canvas id="outCanvas" width="1920" height="1080"></canvas></div><button id="exitProjection">✕ Sair da projeção</button>
+<video id="video" playsinline muted loop hidden></video>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), c=$('editCanvas'),ctx=c.getContext('2d'),out=$('outCanvas'),octx=out.getContext('2d');
+let media=null,mediaType='',mediaURL='',points=[],draft=[],tool='select',drag=-1,drawing=false,start=null,opacity=1,grid=true,history=[],test=false,installPrompt=null;
+const status=t=>$('status').textContent=t;
+function snapshot(){history.push(JSON.stringify(points));if(history.length>30)history.shift();$('undo').disabled=!history.length}
+function fitCanvas(canvas,source){let w=source?.videoWidth||source?.naturalWidth||1280,h=source?.videoHeight||source?.naturalHeight||720;let ratio=Math.min(1280/w,720/h,1);canvas.width=Math.max(320,Math.round(w*ratio));canvas.height=Math.max(180,Math.round(h*ratio))}
+function baseDraw(context,canvas,withGrid=false){context.clearRect(0,0,canvas.width,canvas.height);if(withGrid){context.save();context.strokeStyle='#ffffff16';context.lineWidth=1;for(let x=0;x<canvas.width;x+=40){context.beginPath();context.moveTo(x,0);context.lineTo(x,canvas.height);context.stroke()}for(let y=0;y<canvas.height;y+=40){context.beginPath();context.moveTo(0,y);context.lineTo(canvas.width,y);context.stroke()}context.restore()}
+ if(test){context.fillStyle='#111827';context.fillRect(0,0,canvas.width,canvas.height);let colors=['#fff','#111','#f00','#0f0','#00f','#ff0','#0ff','#f0f'];colors.forEach((col,i)=>{context.fillStyle=col;context.fillRect(i*canvas.width/8,0,canvas.width/8,canvas.height*.22)});context.fillStyle='#fff';context.font='bold 28px sans-serif';context.fillText('RMD PROJECTION TEST',24,canvas.height*.34);return}
+ if(!media)return;
+ context.save();context.globalAlpha=opacity;context.drawImage(media,0,0,canvas.width,canvas.height);context.restore();
+}
+function clippedDraw(context,canvas){context.clearRect(0,0,canvas.width,canvas.height);if(!media&&!test)return;if(points.length>=3){context.save();context.beginPath();points.forEach((p,i)=>i?context.lineTo(p.x*canvas.width/c.width,p.y*canvas.height/c.height):context.moveTo(p.x*canvas.width/c.width,p.y*canvas.height/c.height));context.closePath();context.clip();baseDraw(context,canvas,false);context.restore()}else baseDraw(context,canvas,false)}
+function render(){baseDraw(ctx,c,grid);if(points.length>=3){ctx.save();ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle='#22d3ee22';ctx.fill();ctx.strokeStyle='#22d3ee';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+ draft.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill()});if(draft.length>1){ctx.beginPath();draft.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#fbbf24';ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([])}
+ points.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fillStyle='#08111e';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#67e8f9';ctx.stroke()});$('projectBtn').disabled=!(media||test);$('saveBtn').disabled=!(media||test);$('resetMask').disabled=!points.length;$('finishPoly').disabled=draft.length<3}
+function renderOutput(){clippedDraw(octx,out)}
+function pos(e){let r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)),y:Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))}}
+function nearest(p){let n=-1,d=22;points.forEach((q,i)=>{let z=Math.hypot(q.x-p.x,q.y-p.y);if(z<d){d=z;n=i}});return n}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));status(t==='poly'?'Toque para marcar os cantos do contorno.':t==='rect'?'Arraste para criar um retângulo.':'Arraste os pontos para ajustar a máscara.')}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('mediaFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=URL.createObjectURL(f);test=false;mediaType=f.type.startsWith('video/')?'video':'image';if(mediaType==='video'){media=$('video');media.src=mediaURL;media.onloadedmetadata=()=>initMedia()}else{media=new Image();media.onload=initMedia;media.src=mediaURL}function initMedia(){fitCanvas(c,media);points=[{x:0,y:0},{x:c.width,y:0},{x:c.width,y:c.height},{x:0,y:c.height}];draft=[];$('empty').hidden=true;c.hidden=false;render();status('Mídia carregada: '+f.name);if(mediaType==='video')media.play().catch(()=>{})}};
+c.addEventListener('pointerdown',e=>{if(!media&&!test)return;c.setPointerCapture(e.pointerId);let p=pos(e);if(tool==='poly'){draft.push(p);render();return}if(tool==='rect'){snapshot();drawing=true;start=p;return}let n=nearest(p);if(n>=0){snapshot();drag=n}else if(points.length<3){snapshot();points.push(p);render()}});
+c.addEventListener('pointermove',e=>{if(drag>=0){points[drag]=pos(e);render()}else if(drawing&&start){let p=pos(e);points=[{x:start.x,y:start.y},{x:p.x,y:start.y},{x:p.x,y:p.y},{x:start.x,y:p.y}];render()}});
+function end(){drag=-1;drawing=false;start=null}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+$('finishPoly').onclick=()=>{if(draft.length>=3){snapshot();points=draft.map(p=>({...p}));draft=[];setTool('select');render();status('Contorno aplicado.')}};$('undo').onclick=()=>{if(history.length)points=JSON.parse(history.pop());$('undo').disabled=!history.length;render()};$('resetMask').onclick=()=>{snapshot();points=[];draft=[];render();status('Máscara removida.')};
+$('opacity').oninput=e=>{opacity=Number(e.target.value)/100;$('opacityVal').textContent=e.target.value+'%';render()};
+$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').textContent='Grade: '+(grid?'ligada':'desligada');render()};
+$('testBtn').onclick=()=>{test=true;media=null;points=[{x:0,y:0},{x:c.width,y:0},{x:c.width,y:c.height},{x:0,y:c.height}];$('empty').hidden=true;c.hidden=false;render();status('Padrão de teste ativo.')};
+$('projectBtn').onclick=()=>{renderOutput();$('projection').classList.add('on');if(mediaType==='video'&&media)media.play().catch(()=>{});if($('projection').requestFullscreen)$('projection').requestFullscreen().catch(()=>{})};
+function exit(){ $('projection').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}) }$('exitProjection').onclick=exit;document.addEventListener('keydown',e=>{if(e.key==='Escape')exit()});
+$('saveBtn').onclick=()=>{let data={app:'RMD Projection Studio',version:1,points,opacity,canvas:{width:c.width,height:c.height},mediaName:media?.src?.startsWith('blob:')?'Mídia local':'Padrão de teste'};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='projeto-projecao.json';a.click();URL.revokeObjectURL(a.href);status('Configuração salva. A mídia deverá ser selecionada novamente ao reabrir.')};
+$('openBtn').onclick=()=>$('projectFile').click();$('projectFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());points=d.points||[];opacity=d.opacity||1;$('opacity').value=Math.round(opacity*100);$('opacityVal').textContent=$('opacity').value+'%';if(!media&&!test){status('Máscara carregada. Agora selecione a imagem/vídeo original.');}render()}catch(_){status('Arquivo de projeto inválido.')}};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').hidden=false});$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').hidden=true}else status('Use o menu do Chrome e escolha Instalar aplicativo.')};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body></html>
