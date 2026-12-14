@@ -107,13 +107,13 @@ header{min-width:0}
  <section class="center">
   <div class="canvas-toolbar">
    <label class="toolbar-label">CENA</label>
-   <label for="mediaFile"><button type="button" class="primary" id="addMedia">＋ Adicionar mídia</button></label><input id="mediaFile" type="file" accept="image/*,video/*">
+   <button type="button" class="primary" id="addMedia">＋ Adicionar mídia</button><input id="mediaFile" type="file" accept="image/*,video/*">
    <span class="toolbar-divider"></span>
    <button id="finishPolygon" disabled>Concluir forma</button><button id="clearMask" disabled>Limpar máscara</button>
    <span class="toolbar-divider"></span><button id="fitView">Ajustar à tela</button><button id="fullscreenEditor">⛶ Tela cheia</button>
   </div>
   <div class="stage-wrap" id="stageWrap">
-   <div class="empty" id="emptyState"><div class="empty-icon">✦</div><h2>Seu espaço de projeção está pronto</h2><p>Adicione uma imagem ou vídeo para começar a mapear sua superfície. Desenhe formas, ajuste os pontos e envie o resultado para a janela do projetor.</p><label for="mediaFile"><button class="primary">＋ Escolher imagem ou vídeo</button></label><div class="drop-hint">Ou arraste um arquivo para esta área</div></div>
+   <div class="empty" id="emptyState"><div class="empty-icon">✦</div><h2>Seu espaço de projeção está pronto</h2><p>Adicione uma imagem ou vídeo para começar a mapear sua superfície. Desenhe formas, ajuste os pontos e envie o resultado para a janela do projetor.</p><button type="button" class="primary" id="chooseMedia">＋ Escolher imagem ou vídeo</button><div class="drop-hint">Ou arraste um arquivo para esta área</div></div>
    <div class="stage-frame hidden" id="stageFrame"><canvas id="editCanvas" width="1280" height="720"></canvas></div>
    <div class="stage-hud"><span class="hud-pill" id="resolutionHud">1280 × 720</span><span class="hud-pill" id="modeHud">MODO EDIÇÃO</span></div>
    <div class="stage-help" id="stageHelp">Arraste os pontos para ajustar • V selecionar • R retângulo • P polígono</div>
@@ -182,7 +182,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.data
 c.addEventListener('pointerdown',e=>{if(!media&&!testMode)return;c.setPointerCapture(e.pointerId);let p=pos(e);if(tool==='poly'){draft.push(p);render();return}if(tool==='rect'){snapshot();drawing=true;start=p;return}let n=nearest(p);if(n>=0){snapshot();drag=n}else if(points.length<3){snapshot();points.push(p);markDirty();render()}});
 c.addEventListener('pointermove',e=>{if(drag>=0){points[drag]=pos(e);markDirty();render()}else if(drawing&&start){let p=pos(e);points=[{x:start.x,y:start.y},{x:p.x,y:start.y},{x:p.x,y:p.y},{x:start.x,y:p.y}];markDirty();render()}});
 function end(){drag=-1;drawing=false;start=null}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
-$('mediaFile').onchange=e=>openMedia(e.target.files[0]);$('replaceMedia').onclick=()=>$('mediaFile').click();$('stageWrap').addEventListener('dragover',e=>{e.preventDefault();$('stageWrap').style.outline='2px solid #38d8ee'});$('stageWrap').addEventListener('dragleave',()=>$('stageWrap').style.outline='');$('stageWrap').addEventListener('drop',e=>{e.preventDefault();$('stageWrap').style.outline='';openMedia(e.dataTransfer.files[0])});
+$('addMedia').onclick=()=>$('mediaFile').click();$('chooseMedia').onclick=()=>$('mediaFile').click();$('mediaFile').onchange=e=>{const file=e.target.files?.[0];if(file)openMedia(file);e.target.value=''};$('replaceMedia').onclick=()=>$('mediaFile').click();$('stageWrap').addEventListener('dragover',e=>{e.preventDefault();$('stageWrap').style.outline='2px solid #38d8ee'});$('stageWrap').addEventListener('dragleave',()=>$('stageWrap').style.outline='');$('stageWrap').addEventListener('drop',e=>{e.preventDefault();$('stageWrap').style.outline='';openMedia(e.dataTransfer.files[0])});
 $('finishPolygon').onclick=finishPolygon;$('clearMask').onclick=clearMask;$('resetMask').onclick=resetMask;$('undo').onclick=undo;$('redo').onclick=redo;
 $('gridToggle').onclick=()=>{grid=!grid;$('gridToggle').classList.toggle('active',grid);render()};$('testPattern').onclick=()=>{testMode='grid';media=null;mediaBlob=null;mediaType='';mediaName='Padrão de calibração';$('emptyState').classList.add('hidden');$('stageFrame').classList.remove('hidden');if(!points.length)points=full();render();status('Padrão de calibração ativo')};
 $('opacity').oninput=e=>{opacity=Number(e.target.value)/100;$('opacityValue').textContent=e.target.value+'%';markDirty();render()};$('feather').oninput=e=>{feather=Number(e.target.value);$('featherValue').textContent=feather+' px';markDirty()};
