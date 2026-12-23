@@ -228,7 +228,10 @@
       status('Abrindo ' + a.name + '…', 'aviso');
       try {
         const info = await RMD.testarArquivo(a, tipo);
-        const m = { id: RMD.novoId('mid'), nome: a.name, tipo, mime: a.type || (tipo === 'video' ? 'video/mp4' : 'image/*'), tamanho: a.size, largura: info.w, altura: info.h, criado: Date.now(), blob: a };
+        const mime = a.type || (tipo === 'video' ? 'video/mp4' : 'image/jpeg');
+        // No Android, guardar o arquivo da galeria direto no banco pode falhar: guarda uma cópia dos bytes.
+        const copia = new Blob([await a.arrayBuffer()], { type: mime });
+        const m = { id: RMD.novoId('mid'), nome: a.name || ('midia-' + Date.now()), tipo, mime, tamanho: a.size, largura: info.w, altura: info.h, criado: Date.now(), blob: copia };
         await RMD.db.salvarMidia(m);
         if (!primeiro) primeiro = m; ok++;
       } catch (err) { toast('“' + a.name + '”: ' + err.message, 'erro'); }
@@ -241,6 +244,7 @@
       s.midiaId = primeiro.id; s.padrao = null;
       if (proj.superficies.length === 1 && primeiro.largura && !s.cantosEditados) ajustarCantosAMidia(s, primeiro);
       mudou(true);
+      if (document.body.classList.contains('celular')) fecharFolha();
       toast(ok > 1 ? ok + ' arquivos adicionados. “' + primeiro.nome + '” foi para a superfície selecionada.' : '“' + primeiro.nome + '” carregado na ' + s.nome + '.', 'ok');
     }
   }
@@ -353,6 +357,8 @@
     $('bPretaTopo').classList.toggle('alerta', !!proj.saida.preta); $('bPretaTopo').textContent = proj.saida.preta ? '■ Tela preta (ligada)' : '■ Tela preta';
     $('bTeste').classList.toggle('active', proj.saida.padrao === 'grade');
     $('bConcluir').disabled = rascunho.length < 3;
+    $('mChipNome').textContent = NOMES[ferr] + (s ? ' · ' + s.nome : '');
+    $('mChipOk').classList.toggle('hidden', rascunho.length < 3); $('mChipCancela').classList.toggle('hidden', !rascunho.length);
     $('bLimparMasc').disabled = !(s && s.mascara.pontos.length) && !rascunho.length;
     $('infoSup').textContent = s ? s.nome + ' · ' + descricao(s) : 'Nenhuma superfície selecionada';
     $('infoPontos').textContent = s ? (s.mascara.pontos.length ? s.mascara.pontos.length + ' pontos de recorte' : 'sem recorte') + ' · malha ' + s.malha.colunas + '×' + s.malha.linhas : '';
@@ -529,7 +535,7 @@
     if (pedidoInstalar) { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if (r.outcome === 'accepted') toast('Instalando…', 'ok'); }
     else toast('No Chrome/Edge: menu ⋮ › “Instalar aplicativo” (ou “Adicionar à tela inicial” no Android).', 'aviso', 8000);
   };
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.1.1', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.2.0', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
 
   /* ------------------------------------------------------------ controle pelo celular (servidor local) */
   let remoto = { ativo: false, tEnv: 0, celulares: 0 };
@@ -588,6 +594,34 @@
     status('Comando do celular: ' + d.cmd);
     remotoEnviar(true);
   }
+
+  /* ------------------------------------------------------------ celular: menu embaixo com pastas */
+  const ehCelular = () => matchMedia('(max-width: 900px), (max-height: 520px)').matches && (toque || innerWidth < 700);
+  const TITULOS = { midia: 'Mídia', ferr: 'Ferramentas', sup: 'Superfícies', projetor: 'Projetor', proj: 'Projeto' };
+  let catAberta = null;
+  function modoCelular() {
+    const c = ehCelular(); document.body.classList.toggle('celular', c);
+    if (!c) { $('folha').classList.remove('aberto'); ['ferr', 'projetor'].forEach(t => $('aba-' + t).classList.add('hidden')); if (!['sup', 'midia', 'proj'].some(t => !$('aba-' + t).classList.contains('hidden'))) abrirAba('sup'); }
+    setTimeout(ajustarPalco, 60);
+  }
+  function abrirCategoria(cat) {
+    if (catAberta === cat && $('folha').classList.contains('aberto')) return fecharFolha();
+    catAberta = cat;
+    ['sup', 'midia', 'proj', 'ferr', 'projetor'].forEach(t => $('aba-' + t).classList.toggle('hidden', t !== cat));
+    if (cat === 'proj') listarProjetos();
+    $('mTitulo').textContent = TITULOS[cat]; $('folha').classList.add('aberto');
+    document.querySelectorAll('[data-mcat]').forEach(b => b.classList.toggle('on', b.dataset.mcat === cat));
+  }
+  function fecharFolha() { $('folha').classList.remove('aberto'); catAberta = null; document.querySelectorAll('[data-mcat]').forEach(b => b.classList.remove('on')); }
+  document.querySelectorAll('[data-mcat]').forEach(b => b.onclick = () => abrirCategoria(b.dataset.mcat));
+  $('mFechar').onclick = fecharFolha;
+  document.querySelectorAll('[data-proxy]').forEach(b => b.addEventListener('click', () => { const alvo = $(b.dataset.proxy); if (alvo && !alvo.disabled) { alvo.click(); if (document.body.classList.contains('celular') && b.closest('#folha') && !/^p[A-Z]/.test(b.dataset.proxy)) fecharFolha(); } else if (alvo?.disabled) toast('Ainda não dá: ' + (alvo.title || alvo.textContent.trim()), 'aviso'); }));
+  document.querySelectorAll('[data-mferr]').forEach(b => b.onclick = () => { setFerr(b.dataset.mferr); fecharFolha(); });
+  over.addEventListener('pointerdown', () => { if (document.body.classList.contains('celular') && $('folha').classList.contains('aberto')) fecharFolha(); }, true);
+  $('mChipOk').onclick = () => concluirForma();
+  $('mChipCancela').onclick = () => { rascunho = []; atualizarLeves(); };
+  matchMedia('(max-width: 900px), (max-height: 520px)').addEventListener('change', modoCelular);
+  addEventListener('orientationchange', () => setTimeout(modoCelular, 300));
 
   /* ------------------------------------------------------------ projetar deste aparelho (celular/tablet no projetor) */
   const pj = { ativo: false, r: null, ajustando: false, malha: false, arr: null, menuT: 0, lp: 0, inicio: null, trava: null };
@@ -681,7 +715,7 @@
     try { const id = await RMD.db.ler('ultimoProjeto'); const r = id && await RMD.db.projeto(id); if (r) p = r.dados; } catch (e) { toast('Banco local indisponível (modo anônimo?): o trabalho não será guardado. ' + e.message, 'erro', 10000); }
     carregar(p || RMD.novoProjeto('Meu primeiro projeto'));
     await carregarBiblioteca();
-    setFerr('mover'); laco(); iniciarRemoto(); avisoGire();
+    modoCelular(); setFerr('mover'); laco(); iniciarRemoto(); avisoGire();
     status(p ? 'Projeto “' + proj.nome + '” aberto' : 'Pronto. Adicione uma imagem ou vídeo.');
     window.__studio = { get proj() { return proj; }, get sel() { return selId; }, comando, rend, salvar, pj }; // usado pelos testes automáticos
   })();

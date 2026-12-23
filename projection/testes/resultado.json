@@ -1,9 +1,9 @@
 {
- "data": "2026-12-23 12:28",
+ "data": "2026-12-23 12:48",
  "navegador": "Google Chrome (Playwright)",
  "url": "http://localhost:8765/projection/",
- "aprovados": 42,
- "total": 42,
+ "aprovados": 43,
+ "total": 43,
  "itens": [
   {
    "item": "Aplicação abre sem erro",
@@ -172,6 +172,11 @@
   },
   {
    "item": "Editor no celular (toque, adicionar mídia)",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Celular: menu embaixo abre as pastas (Ferramentas, Mídia) e deixa a imagem livre",
    "resultado": "APROVADO",
    "detalhe": ""
   },

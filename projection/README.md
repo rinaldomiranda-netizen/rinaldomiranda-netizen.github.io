@@ -72,6 +72,7 @@ Dicas: use a resolução do projeto igual à do projetor (aba Projeto), deixe o 
 
 ## Histórico de versões
 
+- **3.2.0 (23/12/2026)** — no celular: a imagem ocupa a tela e as ferramentas ficam num menu embaixo (Mídia, Ferramentas, Superfícies, Projetor, Projeto) que abre as opções em pastas; correção para guardar fotos da galeria do Android; pontos maiores na prévia no ambiente.
 - **3.1.0 (23/12/2026)** — modo **Projetar daqui** para usar só o celular/tablet ligado ao projetor: tela cheia deitada, tela sempre acesa, menu por toque longo, ajuste dos cantos e da malha na própria projeção; layout compacto para celular deitado; pontos de toque maiores.
 - **3.0.0 (23/12/2026)** — várias superfícies, corner pin com perspectiva real, malha de deformação, recortes editáveis, mistura de bordas, vários projetores, biblioteca de mídia guardada no aparelho, gerenciador de projetos, pacote com mídias, padrões de calibração completos, prévia no ambiente com perspectiva real, controle pelo celular (servidor local), ícone no computador e teste automático no Chrome.
 - **2.x (14/12/2026)** — editor com uma máscara poligonal, saída em segunda janela e prévia no ambiente.
