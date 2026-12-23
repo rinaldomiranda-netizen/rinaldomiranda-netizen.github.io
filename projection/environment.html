@@ -1,31 +1,104 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d18"><title>RMD • Prévia no ambiente</title>
 <style>
+
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d18;color:#edf5ff;font:14px system-ui,sans-serif}header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#0c1524;border-bottom:1px solid #26364c;flex-wrap:wrap}.brand{font-weight:850;font-size:16px;margin-right:auto}.brand small{display:block;color:#8297b3;font-size:10px;font-weight:500;letter-spacing:1px}button{background:#192940;border:1px solid #3b506d;color:#edf5ff;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(110deg,#078cae,#5c55db);border:0}main{display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:calc(100vh - 61px)}.view{min-width:0;min-height:calc(100vh - 61px);display:grid;place-items:center;padding:22px;background-color:#090f1b;background-image:radial-gradient(#263650 1px,transparent 1px);background-size:20px 20px}.frame{width:min(100%,1280px);aspect-ratio:16/9;position:relative;box-shadow:0 18px 55px #0009;border:1px solid #40516a;background:#111b2b}canvas{width:100%;height:100%;display:block;touch-action:none}.hint{position:absolute;left:12px;bottom:12px;padding:7px 10px;border-radius:20px;background:#08111dcc;color:#b8cbe2;font-size:11px;pointer-events:none}.panel{background:#101827;border-left:1px solid #26364c;padding:16px;overflow:auto}.section{padding:14px 0;border-bottom:1px solid #2a394e}.section h3{margin:0 0 10px;color:#91a8c4;font-size:10px;letter-spacing:1px}.section p{font-size:11px;color:#8499b5;line-height:1.5}.section button{width:100%;margin:4px 0}.field{margin:12px 0}.field label{display:flex;justify-content:space-between;font-size:11px;color:#c8d6e8;margin-bottom:7px}.field output{color:#8fe8f2}.field input{width:100%;accent-color:#38d8ee}.file{display:none}.status{font-size:11px;color:#50d6a8;margin-top:8px;line-height:1.5}.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#9bb0ca;pointer-events:none}.empty strong{display:block;color:#f0f6ff;font-size:20px;margin-bottom:8px}.pill{display:inline-block;padding:5px 8px;border:1px solid #334963;border-radius:20px;color:#9db2cd;font-size:10px;margin-top:8px}
 @media(max-width:800px){main{grid-template-columns:1fr}.view{min-height:55vh;padding:10px}.panel{border-left:0;border-top:1px solid #26364c}.frame{width:100%}}
 </style></head><body>
-<header><div class="brand">RMD Projection Studio <small>PRÉ-VISUALIZAÇÃO NO AMBIENTE</small></div><button id="pickMedia" class="primary">＋ Adicionar mídia</button><input class="file" id="mediaFile" type="file" accept="image/*,video/*"><button id="pickRoom">＋ Foto do ambiente</button><input class="file" id="roomFile" type="file" accept="image/*"><button id="reset">Restaurar pontos</button><button id="fullscreen" class="primary">⛶ Tela cheia</button></header>
-<main><section class="view"><div class="frame" id="frame"><canvas id="preview" width="1280" height="720"></canvas><div class="empty" id="empty"><div><strong>Prévia do ambiente</strong>Abra o editor e envie uma mídia para cá.<div class="pill">Você também pode carregar uma foto da parede ou do local</div></div></div><div class="hint">Arraste os 4 pontos para encaixar a projeção na parede</div></div></section>
-<aside class="panel"><div class="section"><h3>AMBIENTE</h3><button id="roomButton">Carregar foto da parede / ambiente</button><p>Use uma foto tirada de frente ou em ângulo do local onde pretende projetar. A imagem fica somente neste aparelho.</p><div class="status" id="status">Aguardando mídia do editor…</div></div>
-<div class="section"><h3>PROJEÇÃO</h3><div class="field"><label>Opacidade <output id="opVal">90%</output></label><input id="op" type="range" min="10" max="100" value="90"></div><div class="field"><label>Luminosidade <output id="lightVal">100%</output></label><input id="light" type="range" min="30" max="150" value="100"></div><div class="field"><label>Escala <output id="sizeVal">100%</output></label><input id="size" type="range" min="50" max="150" value="100"></div><p>Esta visualização é uma simulação aproximada para avaliar posição, tamanho e perspectiva. O brilho real depende do projetor e da iluminação do ambiente.</p></div>
-<div class="section"><h3>CONTROLES</h3><button id="hide">Ocultar / mostrar projeção</button><button id="saveShot">Salvar imagem da prévia</button><p>Os quatro cantos são independentes. Arraste-os até acompanhar os limites da superfície real.</p></div></aside></main>
+<header><div class="brand">RMD Projection Studio <small>PRÉ-VISUALIZAÇÃO NO AMBIENTE</small></div><button id="pickRoom" class="primary">＋ Foto do ambiente</button><input class="file" id="roomFile" type="file" accept="image/*"><button id="pickMedia">＋ Testar outra mídia</button><input class="file" id="mediaFile" type="file" accept="image/*,video/*"><button id="reset">Restaurar pontos</button><button id="fullscreen">⛶ Tela cheia</button></header>
+<main><section class="view"><div class="frame" id="frame"><canvas id="preview" width="1280" height="720"></canvas><div class="empty" id="empty"><div><strong>Prévia do ambiente</strong>Abra o editor e coloque uma mídia no projeto.<div class="pill">Carregue uma foto da parede ou do local onde vai projetar</div></div></div><div class="hint">Arraste os 4 pontos para encaixar a projeção na parede</div></div></section>
+<aside class="panel"><div class="section"><h3>AMBIENTE</h3><button id="roomButton">Carregar foto da parede / ambiente</button><p>Use uma foto do local onde pretende projetar. A foto fica somente neste aparelho e é lembrada na próxima vez.</p><div class="status" id="status">Aguardando o projeto do editor…</div></div>
+<div class="section"><h3>PROJEÇÃO</h3><div class="field"><label>Opacidade <output id="opVal">90%</output></label><input id="op" type="range" min="10" max="100" value="90"></div><div class="field"><label>Luminosidade <output id="lightVal">100%</output></label><input id="light" type="range" min="30" max="150" value="100"></div><div class="field"><label>Mistura com a parede</label><select id="blend" style="width:100%;background:#0b1422;color:#e6f0ff;border:1px solid #30425a;border-radius:8px;padding:8px"><option value="screen">Luz sobre a parede (mais real)</option><option value="source-over">Imagem normal</option></select></div><p>Simulação aproximada para avaliar posição, tamanho e perspectiva. O brilho real depende do projetor e da luz do ambiente.</p></div>
+<div class="section"><h3>CONTROLES</h3><button id="hide">Ocultar / mostrar projeção</button><button id="saveShot">Salvar imagem da prévia</button><p>Os quatro cantos são independentes e a imagem é deformada em perspectiva de verdade.</p></div></aside></main>
+<script src="./engine.js?v=3.0.0"></script>
 <script>
-(()=>{const $=id=>document.getElementById(id),canvas=$('preview'),ctx=canvas.getContext('2d'),sourceCanvas=document.createElement('canvas');let state=null,media=null,mediaUrl='',mediaKey='',room=null,roomUrl='',quad=[{x:590,y:185},{x:1080,y:210},{x:1050,y:510},{x:610,y:490}],active=-1,opacity=.9,light=1,size=1,hidden=false;
-const channel=('BroadcastChannel'in window)?new BroadcastChannel('rmd-projection-studio'):null;
-function setStatus(t){$('status').textContent=t}
-function loadState(s){state=s||{};if(state.blob){const key=[state.name,state.blob.size,state.blob.type].join('|');if(key!==mediaKey){if(media&&media.pause)media.pause();if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaKey=key;const u=URL.createObjectURL(state.blob);mediaUrl=u;if(state.type==='video'){media=document.createElement('video');media.src=u;media.loop=true;media.muted=true;media.playsInline=true;media.onloadeddata=()=>media.play().catch(()=>{});}else{media=new Image();media.onload=draw;media.src=u;}setStatus('Mídia recebida: '+(state.name||'arquivo'));$('empty').style.display='none';}}draw()}
-if(channel){channel.onmessage=e=>{if(e.data?.kind==='state')loadState(e.data.state)};channel.postMessage({kind:'ready'});let hello=0;const announce=()=>{if(hello++<20){channel.postMessage({kind:'ready'});setTimeout(announce,500)}};announce()}
-function drawRoom(){if(room&&room.complete){const s=Math.max(canvas.width/room.naturalWidth,canvas.height/room.naturalHeight),w=room.naturalWidth*s,h=room.naturalHeight*s;ctx.drawImage(room,(canvas.width-w)/2,(canvas.height-h)/2,w,h);return}
-const g=ctx.createLinearGradient(0,0,0,canvas.height);g.addColorStop(0,'#34465d');g.addColorStop(.68,'#202c3d');g.addColorStop(.681,'#3b3028');g.addColorStop(1,'#171a20');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#43566c';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(1280,0);ctx.lineTo(1100,500);ctx.lineTo(160,500);ctx.closePath();ctx.fill();ctx.strokeStyle='#71839a';ctx.lineWidth=5;ctx.strokeRect(160,55,940,445);ctx.fillStyle='#27384b';ctx.fillRect(175,70,910,415);ctx.strokeStyle='#53677f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(640,70);ctx.lineTo(640,485);ctx.stroke();ctx.fillStyle='#8b7455';ctx.fillRect(0,500,1280,220);ctx.fillStyle='#b59b70';ctx.globalAlpha=.18;ctx.beginPath();ctx.moveTo(160,500);ctx.lineTo(1100,500);ctx.lineTo(1280,720);ctx.lineTo(0,720);ctx.closePath();ctx.fill();ctx.globalAlpha=1}
-function triangle(img,src,dst){const [p0,p1,p2]=src,[q0,q1,q2]=dst;const den=p0.x*(p1.y-p2.y)+p1.x*(p2.y-p0.y)+p2.x*(p0.y-p1.y);if(Math.abs(den)<.0001)return;const a=(q0.x*(p1.y-p2.y)+q1.x*(p2.y-p0.y)+q2.x*(p0.y-p1.y))/den,c=(q0.x*(p2.x-p1.x)+q1.x*(p0.x-p2.x)+q2.x*(p1.x-p0.x))/den,e=(q0.x*(p1.x*p2.y-p2.x*p1.y)+q1.x*(p2.x*p0.y-p0.x*p2.y)+q2.x*(p0.x*p1.y-p1.x*p0.y))/den;const b=(q0.y*(p1.y-p2.y)+q1.y*(p2.y-p0.y)+q2.y*(p0.y-p1.y))/den,d=(q0.y*(p2.x-p1.x)+q1.y*(p0.x-p2.x)+q2.y*(p1.x-p0.x))/den,f=(q0.y*(p1.x*p2.y-p2.x*p1.y)+q1.y*(p2.x*p0.y-p0.x*p2.y)+q2.y*(p0.x*p1.y-p1.x*p0.y))/den;ctx.save();ctx.beginPath();ctx.moveTo(q0.x,q0.y);ctx.lineTo(q1.x,q1.y);ctx.lineTo(q2.x,q2.y);ctx.closePath();ctx.clip();ctx.transform(a,b,c,d,e,f);ctx.drawImage(img,0,0);ctx.restore()}
-function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);drawRoom();if(!hidden&&media){const ready=state?.type==='video'?media.readyState>=2:media.complete&&media.naturalWidth;if(ready){const w=media.videoWidth||media.naturalWidth,h=media.videoHeight||media.naturalHeight;if(w&&h){const sc=Math.min(canvas.width/w,canvas.height/h)*size,dw=w*sc,dh=h*sc,offX=(canvas.width-dw)/2,offY=(canvas.height-dh)/2;const sw=Math.max(1,Math.round(dw)),sh=Math.max(1,Math.round(dh));if(sourceCanvas.width!==sw||sourceCanvas.height!==sh){sourceCanvas.width=sw;sourceCanvas.height=sh}const wctx=sourceCanvas.getContext('2d');wctx.clearRect(0,0,sw,sh);wctx.drawImage(media,0,0,sw,sh);const src=[{x:0,y:0},{x:sw,y:0},{x:sw,y:sh},{x:0,y:sh}],dst=quad.map(p=>({x:p.x,y:p.y}));ctx.save();ctx.globalAlpha=opacity;ctx.filter='brightness('+light+')';triangle(sourceCanvas,[src[0],src[1],src[2]],[dst[0],dst[1],dst[2]]);triangle(sourceCanvas,[src[0],src[2],src[3]],[dst[0],dst[2],dst[3]]);ctx.restore()}}}
-ctx.save();ctx.strokeStyle='#36d9ef';ctx.lineWidth=3;ctx.setLineDash([9,6]);ctx.beginPath();quad.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.stroke();ctx.setLineDash([]);quad.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,11,0,Math.PI*2);ctx.fillStyle='#07111e';ctx.fill();ctx.strokeStyle='#8af3ff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.fillText(String(i+1),p.x-4,p.y+4)});ctx.restore()}
-function pointer(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
-canvas.addEventListener('pointerdown',e=>{const p=pointer(e);active=quad.reduce((best,q,i)=>Math.hypot(q.x-p.x,q.y-p.y)<(best.d??30)?{i,d:Math.hypot(q.x-p.x,q.y-p.y)}:best,{}).i??-1;if(active>=0)canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{if(active<0)return;quad[active]=pointer(e);draw()});canvas.addEventListener('pointerup',()=>active=-1);canvas.addEventListener('pointercancel',()=>active=-1);
-function chooseRoom(){ $('roomFile').click() }$('pickRoom').onclick=chooseRoom;$('pickMedia').onclick=()=>$('mediaFile').click();$('mediaFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(!f.type.startsWith('image/')&&!f.type.startsWith('video/')){setStatus('Formato não suportado. Escolha uma imagem ou vídeo.');e.target.value='';return}if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaKey='local|'+f.name+'|'+f.size+'|'+f.lastModified;const u=URL.createObjectURL(f);mediaUrl=u;state={type:f.type.startsWith('video/')?'video':'image',name:f.name,blob:f};if(state.type==='video'){media=document.createElement('video');media.src=u;media.loop=true;media.muted=true;media.playsInline=true;media.onloadeddata=()=>{media.play().catch(()=>{});$('empty').style.display='none';setStatus('Vídeo carregado diretamente nesta prévia');draw()};media.onerror=()=>setStatus('Falha ao abrir o vídeo. Tente MP4 ou WebM.')}else{media=new Image();media.onload=()=>{$('empty').style.display='none';setStatus('Imagem carregada diretamente nesta prévia');draw()};media.onerror=()=>setStatus('Falha ao abrir a imagem');media.src=u}e.target.value=''};$('roomButton').onclick=chooseRoom;$('roomFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(roomUrl)URL.revokeObjectURL(roomUrl);roomUrl=URL.createObjectURL(f);room=new Image();room.onload=()=>{draw();setStatus('Foto do ambiente carregada')};room.onerror=()=>setStatus('Não foi possível abrir a foto');room.src=roomUrl;e.target.value=''};
-$('op').oninput=e=>{opacity=Number(e.target.value)/100;$('opVal').textContent=e.target.value+'%';draw()};$('light').oninput=e=>{light=Number(e.target.value)/100;$('lightVal').textContent=e.target.value+'%';draw()};$('size').oninput=e=>{size=Number(e.target.value)/100;$('sizeVal').textContent=e.target.value+'%';draw()};
-$('reset').onclick=()=>{quad=[{x:590,y:185},{x:1080,y:210},{x:1050,y:510},{x:610,y:490}];draw()};$('hide').onclick=()=>{hidden=!hidden;$('hide').textContent=hidden?'Mostrar projeção':'Ocultar / mostrar projeção';draw()};$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.();$('saveShot').onclick=()=>{const a=document.createElement('a');a.download='previa-projecao-rmd.png';a.href=canvas.toDataURL('image/png');a.click()};
-function loop(){if(state?.type==='video'&&media?.readyState>=2)draw();requestAnimationFrame(loop)}loop();draw();
+(() => {
+  const $ = id => document.getElementById(id), canvas = $('preview'), ctx = canvas.getContext('2d');
+  const fonte = document.createElement('canvas'); let rend = null;
+  try { rend = new RMD.Renderizador(fonte, { muda: true, fundo: [0, 0, 0, 0], preservar: true }); } catch (e) { $('status').textContent = e.message; }
+  let recebido = false, proj = null, transporte = null, local = null, room = null, quad = null, ativo = -1, opacidade = .9, luz = 1, oculto = false, modo = 'screen';
+  const QUAD0 = [{ x: 590, y: 185 }, { x: 1080, y: 210 }, { x: 1050, y: 510 }, { x: 610, y: 490 }];
+  const canal = new BroadcastChannel(RMD.CANAL);
+  const st = t => $('status').textContent = t;
+  canal.onmessage = e => { const d = e.data || {}; if (d.tipo === 'projeto') { proj = RMD.normalizar(d.projeto); transporte = d.transporte; rend && rend.aplicarTransporte(proj, transporte); if (!local && !recebido) { recebido = true; $('empty').style.display = 'none'; st('Projeto recebido do editor: ' + proj.nome); } } else if (d.tipo === 'transporte' && proj) { transporte = d.transporte; rend.aplicarTransporte(proj, transporte); } };
+  canal.postMessage({ tipo: 'ambiente-ola' });
+  (async () => {
+    try {
+      quad = (await RMD.db.ler('ambienteQuad')) || QUAD0.map(p => ({ ...p }));
+      const foto = await RMD.db.ler('ambienteFoto'); if (foto) carregarFoto(foto, true);
+      setTimeout(async () => { if (proj) return; const id = await RMD.db.ler('ultimoProjeto'), p = id && await RMD.db.projeto(id); if (p && !proj) { proj = RMD.normalizar(p.dados); $('empty').style.display = 'none'; st('Mostrando o último projeto salvo: ' + proj.nome); } }, 1200);
+    } catch (e) { quad = QUAD0.map(p => ({ ...p })); st('Banco local indisponível: ' + e.message); }
+  })();
+  function carregarFoto(blob, lembrada) { const u = URL.createObjectURL(blob), im = new Image(); im.onload = () => { room = im; st(lembrada ? 'Foto do ambiente da última vez carregada' : 'Foto do ambiente carregada'); }; im.onerror = () => st('Não foi possível abrir a foto'); im.src = u; }
+  function fundo() {
+    if (room) { const s = Math.max(canvas.width / room.naturalWidth, canvas.height / room.naturalHeight), w = room.naturalWidth * s, h = room.naturalHeight * s; ctx.drawImage(room, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h); return; }
+    const g = ctx.createLinearGradient(0, 0, 0, canvas.height); g.addColorStop(0, '#34465d'); g.addColorStop(.68, '#202c3d'); g.addColorStop(.681, '#3b3028'); g.addColorStop(1, '#171a20'); ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#43566c'; ctx.fillRect(160, 55, 940, 445); ctx.strokeStyle = '#71839a'; ctx.lineWidth = 5; ctx.strokeRect(160, 55, 940, 445); ctx.fillStyle = '#8b7455'; ctx.fillRect(0, 500, 1280, 220);
+  }
+  /** Deforma a imagem para o quadrilátero (perspectiva real, por pequenos triângulos). */
+  function deformar(img, sw, sh, q) {
+    const H = RMD.homografia(q), N = 14;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const u0 = i / N, u1 = (i + 1) / N, v0 = j / N, v1 = (j + 1) / N;
+      const a = RMD.aplicarH(H, u0, v0), b = RMD.aplicarH(H, u1, v0), c = RMD.aplicarH(H, u1, v1), d = RMD.aplicarH(H, u0, v1);
+      const sa = { x: u0 * sw, y: v0 * sh }, sb = { x: u1 * sw, y: v0 * sh }, sc = { x: u1 * sw, y: v1 * sh }, sd = { x: u0 * sw, y: v1 * sh };
+      tri(img, [sa, sb, sc], [a, b, c]); tri(img, [sa, sc, sd], [a, c, d]);
+    }
+  }
+  function tri(img, [p0, p1, p2], [q0, q1, q2]) {
+    const den = p0.x * (p1.y - p2.y) + p1.x * (p2.y - p0.y) + p2.x * (p0.y - p1.y); if (Math.abs(den) < 1e-6) return;
+    const A = (q0.x * (p1.y - p2.y) + q1.x * (p2.y - p0.y) + q2.x * (p0.y - p1.y)) / den, C = (q0.x * (p2.x - p1.x) + q1.x * (p0.x - p2.x) + q2.x * (p1.x - p0.x)) / den, E = (q0.x * (p1.x * p2.y - p2.x * p1.y) + q1.x * (p2.x * p0.y - p0.x * p2.y) + q2.x * (p0.x * p1.y - p1.x * p0.y)) / den;
+    const B = (q0.y * (p1.y - p2.y) + q1.y * (p2.y - p0.y) + q2.y * (p0.y - p1.y)) / den, D = (q0.y * (p2.x - p1.x) + q1.y * (p0.x - p2.x) + q2.y * (p1.x - p0.x)) / den, F = (q0.y * (p1.x * p2.y - p2.x * p1.y) + q1.y * (p2.x * p0.y - p0.x * p2.y) + q2.y * (p0.x * p1.y - p1.x * p0.y)) / den;
+    const cx = (q0.x + q1.x + q2.x) / 3, cy = (q0.y + q1.y + q2.y) / 3;
+    ctx.save(); ctx.beginPath();
+    // aumenta 0,6 px para não aparecerem frestas entre os triângulos
+    [q0, q1, q2].forEach((q, i) => { const dx = q.x - cx, dy = q.y - cy, l = Math.hypot(dx, dy) || 1, x = q.x + dx / l * .6, y = q.y + dy / l * .6; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.closePath(); ctx.clip(); ctx.transform(A, B, C, D, E, F); ctx.drawImage(img, 0, 0); ctx.restore();
+  }
+  function desenhar() {
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.filter = 'none';
+    fundo();
+    if (!oculto && quad) {
+      let img = null, sw = 0, sh = 0;
+      if (local && local.pronto) { img = local.el; sw = local.el.videoWidth || local.el.naturalWidth; sh = local.el.videoHeight || local.el.naturalHeight; }
+      else if (proj && rend) {
+        const esc = Math.min(1, 1024 / Math.max(proj.largura, proj.altura)), w = Math.round(proj.largura * esc), h = Math.round(proj.altura * esc);
+        if (fonte.width !== w || fonte.height !== h) { fonte.width = w; fonte.height = h; }
+        rend.desenhar(proj, { ignorarPreta: false }); img = fonte; sw = w; sh = h;
+      }
+      if (img && sw && sh) { ctx.save(); ctx.globalAlpha = opacidade; ctx.filter = 'brightness(' + luz + ')'; ctx.globalCompositeOperation = modo; deformar(img, sw, sh, quad); ctx.restore(); }
+    }
+    if (quad) {
+      ctx.save(); ctx.strokeStyle = '#36d9ef'; ctx.lineWidth = 3; ctx.setLineDash([9, 6]); ctx.beginPath(); quad.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      quad.forEach((p, i) => { ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.fillStyle = i === ativo ? '#36d9ef' : '#07111e'; ctx.fill(); ctx.strokeStyle = '#8af3ff'; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = i === ativo ? '#000' : '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(String(i + 1), p.x, p.y + 5); ctx.textAlign = 'left'; });
+      ctx.restore();
+    }
+    requestAnimationFrame(desenhar);
+  }
+  requestAnimationFrame(desenhar);
+  function ponto(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height }; }
+  canvas.addEventListener('pointerdown', e => { if (!quad) return; const p = ponto(e); let m = -1, d = 40; quad.forEach((q, i) => { const z = Math.hypot(q.x - p.x, q.y - p.y); if (z < d) { d = z; m = i; } }); ativo = m; if (m >= 0) canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (ativo < 0) return; const p = ponto(e); quad[ativo] = { x: Math.max(0, Math.min(canvas.width, p.x)), y: Math.max(0, Math.min(canvas.height, p.y)) }; });
+  const solta = () => { if (ativo >= 0) RMD.db.guardar('ambienteQuad', quad).catch(() => { }); ativo = -1; };
+  canvas.addEventListener('pointerup', solta); canvas.addEventListener('pointercancel', solta);
+  const escolherFoto = () => $('roomFile').click();
+  $('pickRoom').onclick = escolherFoto; $('roomButton').onclick = escolherFoto;
+  $('roomFile').onchange = e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|avif)$/i.test(f.name)) return st('Escolha uma foto (JPG, PNG ou WEBP).'); carregarFoto(f); RMD.db.guardar('ambienteFoto', f).catch(() => st('Foto carregada (não foi possível guardar para a próxima vez).')); };
+  $('pickMedia').onclick = () => $('mediaFile').click();
+  $('mediaFile').onchange = async e => {
+    const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const tipo = RMD.formatoAceito(f); if (!tipo) return st('Formato não suportado. Use imagem, MP4 ou WebM.');
+    try { await RMD.testarArquivo(f, tipo); } catch (err) { return st(err.message); }
+    if (local?.url) URL.revokeObjectURL(local.url); const u = URL.createObjectURL(f);
+    if (tipo === 'video') { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; local = { el: v, url: u, pronto: false }; v.onloadeddata = () => { local.pronto = true; v.play().catch(() => { }); }; v.src = u; }
+    else { const im = new Image(); local = { el: im, url: u, pronto: false }; im.onload = () => local.pronto = true; im.src = u; }
+    $('empty').style.display = 'none'; st('Testando “' + f.name + '” só nesta prévia (o projeto não muda).');
+  };
+  $('reset').onclick = () => { quad = QUAD0.map(p => ({ ...p })); RMD.db.guardar('ambienteQuad', quad).catch(() => { }); };
+  $('op').oninput = e => { opacidade = +e.target.value / 100; $('opVal').textContent = e.target.value + '%'; };
+  $('light').oninput = e => { luz = +e.target.value / 100; $('lightVal').textContent = e.target.value + '%'; };
+  $('blend').onchange = e => modo = e.target.value;
+  $('hide').onclick = () => oculto = !oculto;
+  $('saveShot').onclick = () => canvas.toBlob(b => { if (!b) return st('Não foi possível gerar a imagem.'); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'previa-ambiente-rmd.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); st('Imagem da prévia salva.'); }, 'image/png');
+  $('fullscreen').onclick = () => { if (!document.fullscreenElement) $('frame').requestFullscreen?.(); else document.exitFullscreen?.(); };
 })();
 </script></body></html>
