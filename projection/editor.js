@@ -85,9 +85,11 @@
     $('stage').style.width = w + 'px'; $('stage').style.height = h + 'px';
   }
   new ResizeObserver(ajustarPalco).observe($('palco'));
+  const avisoGire = () => $('gire').classList.toggle('hidden', !(toqueTela && innerWidth < 600 && innerHeight > innerWidth));
+  addEventListener('resize', avisoGire);
   const kx = () => over.width / proj.largura, ky = () => over.height / proj.altura;
   function ptr(e) { const r = over.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * proj.largura, y: (e.clientY - r.top) / r.height * proj.altura }; }
-  const toque = matchMedia('(pointer: coarse)').matches;
+  const toque = matchMedia('(pointer: coarse)').matches, toqueTela = toque;
   const raio = () => (toque ? 22 : 14) * proj.largura / over.getBoundingClientRect().width; // raio de toque em coordenadas do projeto
 
   /* ------------------------------------------------------------ desenho */
@@ -527,7 +529,7 @@
     if (pedidoInstalar) { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if (r.outcome === 'accepted') toast('Instalando…', 'ok'); }
     else toast('No Chrome/Edge: menu ⋮ › “Instalar aplicativo” (ou “Adicionar à tela inicial” no Android).', 'aviso', 8000);
   };
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.1.0', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.1.1', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
 
   /* ------------------------------------------------------------ controle pelo celular (servidor local) */
   let remoto = { ativo: false, tEnv: 0, celulares: 0 };
@@ -679,7 +681,7 @@
     try { const id = await RMD.db.ler('ultimoProjeto'); const r = id && await RMD.db.projeto(id); if (r) p = r.dados; } catch (e) { toast('Banco local indisponível (modo anônimo?): o trabalho não será guardado. ' + e.message, 'erro', 10000); }
     carregar(p || RMD.novoProjeto('Meu primeiro projeto'));
     await carregarBiblioteca();
-    setFerr('mover'); laco(); iniciarRemoto();
+    setFerr('mover'); laco(); iniciarRemoto(); avisoGire();
     status(p ? 'Projeto “' + proj.nome + '” aberto' : 'Pronto. Adicione uma imagem ou vídeo.');
     window.__studio = { get proj() { return proj; }, get sel() { return selId; }, comando, rend, salvar, pj }; // usado pelos testes automáticos
   })();

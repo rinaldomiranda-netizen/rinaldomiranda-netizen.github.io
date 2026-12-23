@@ -73,6 +73,7 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
  .toolbar{flex-wrap:wrap}.stage-wrap{padding:8px}.inspector{border-left:0;border-top:1px solid var(--line)}.body{overflow:visible}.ajuda{display:none}
 }
 
+#gire{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#3b2a0bee;border:1px solid #fbbf24;color:#fde68a;border-radius:30px;padding:7px 12px;font-size:12px;white-space:nowrap;pointer-events:none;z-index:3}
 /* modo projeção neste aparelho (celular/tablet ligado ao projetor) */
 #projetar{position:fixed;inset:0;background:#000;z-index:100;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
 #projetar.on{display:block}#projetar canvas{position:absolute}
@@ -137,6 +138,7 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
     <button type="button" class="primary mt" id="bEscolher">＋ Escolher imagem ou vídeo</button>
     <div class="sub">Ou arraste arquivos para esta área · JPG, PNG, WEBP, SVG, MP4, WebM</div></div></div>
    <div class="hud"><span id="hudRes">1920 × 1080</span><span id="hudModo">MOVER</span><span id="hudPreta" class="preta hidden">PROJETOR EM TELA PRETA</span><span id="hudPadrao" class="hidden"></span></div>
+   <div id="gire" class="gire hidden">↻ Gire o celular (deitado) para editar com mais espaço</div>
    <div class="ajuda" id="ajuda">Toque numa superfície para selecionar e arraste para mover.</div>
   </div>
   <div class="bottom"><span><i class="dot" id="dot"></i><strong id="status">Pronto</strong></span><span id="infoSup"></span><span style="flex:1"></span><span id="infoPontos"></span><span>STUDIO 3.1</span></div>
@@ -237,7 +239,7 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
   <button id="pmFechar">Fechar menu</button>
   <button id="pmSair" class="danger">↩ Voltar ao editor</button>
  </div></div>
-<script src="./engine.js?v=3.1.0"></script>
+<script src="./engine.js?v=3.1.1"></script>
 <script src="./qrcode.js"></script>
-<script src="./editor.js?v=3.1.0"></script>
+<script src="./editor.js?v=3.1.1"></script>
 </body></html>
