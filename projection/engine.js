@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const RMD = (window.RMD = window.RMD || {});
-  RMD.VERSION = '3.2.0';
+  RMD.VERSION = '3.2.1';
   RMD.CANAL = 'rmd-projection-studio-3';
 
   /* ------------------------------------------------------------------ banco local */
@@ -254,7 +254,15 @@
     _param() { const gl = this.gl; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
     _subir(tex, fonte) {
       const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, tex);
+      // Celulares têm limite de tamanho de textura: imagem maior que o limite ficaria preta. Reduz antes.
+      const max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096, 4096);
+      const w = fonte.naturalWidth || fonte.width || 0, h = fonte.naturalHeight || fonte.height || 0;
+      if (!(fonte instanceof HTMLVideoElement) && (w > max || h > max)) {
+        const k = max / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        c.getContext('2d').drawImage(fonte, 0, 0, c.width, c.height); fonte = c;
+      }
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte); } catch (e) { this.avisos('Falha ao preparar a mídia: ' + e.message); }
+      const erro = gl.getError(); if (erro) this.avisos('O aparelho não conseguiu mostrar esta mídia (erro gráfico ' + erro + ').');
       this._param();
     }
     /** Garante que a mídia está carregada (do banco local). Devolve a entrada ou null. */
@@ -407,6 +415,28 @@
         im.src = url;
       }
     });
+  };
+  /** Prepara uma foto para guardar: aplica a rotação da câmera e reduz fotos enormes (até 4096 px).
+   *  Usa createImageBitmap quando o <img> não abre (alguns Androids). */
+  RMD.prepararImagem = async function (arq) {
+    const n = (arq.name || '').toLowerCase(), t = (arq.type || '').toLowerCase();
+    if (/heic|heif/.test(t) || /\.(heic|heif)$/.test(n)) throw new Error('Foto no formato HEIC (alta eficiência) não abre no navegador. Na câmera, mude para JPG, ou compartilhe/salve a foto como JPG.');
+    if (t.includes('svg') || n.endsWith('.svg') || t === 'image/gif') return null; // guarda como está
+    let fonte = null, w = 0, h = 0;
+    try { fonte = await createImageBitmap(arq, { imageOrientation: 'from-image' }); w = fonte.width; h = fonte.height; }
+    catch (_) {
+      fonte = await new Promise((ok, erro) => { const u = URL.createObjectURL(arq), im = new Image(); im.onload = () => ok(im); im.onerror = () => erro(new Error('Não foi possível abrir esta imagem. Use JPG, PNG ou WEBP.')); im.src = u; });
+      w = fonte.naturalWidth; h = fonte.naturalHeight;
+    }
+    if (!w || !h) throw new Error('Imagem vazia ou inválida');
+    const MAX = 4096, k = Math.min(1, MAX / Math.max(w, h));
+    const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(fonte, 0, 0, c.width, c.height);
+    if (fonte.close) fonte.close();
+    const transparente = /png|webp/.test(t) || /\.(png|webp)$/.test(n);
+    const mime = transparente ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise((ok, erro) => c.toBlob(b => b ? ok(b) : erro(new Error('Pouca memória para preparar a imagem')), mime, 0.92));
+    return { blob, mime, w: c.width, h: c.height };
   };
   RMD.blobParaBase64 = b => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => erro(r.error); r.readAsDataURL(b); });
   RMD.base64ParaBlob = (b64, mime) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime || 'application/octet-stream' }); };

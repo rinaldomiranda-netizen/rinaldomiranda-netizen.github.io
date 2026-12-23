@@ -25,6 +25,9 @@
     status(t, tipo === 'erro' ? 'erro' : tipo === 'aviso' ? 'aviso' : '');
   }
   rend.avisos = m => toast(m, 'erro');
+  // Qualquer falha inesperada aparece na tela (no celular não há console).
+  window.addEventListener('error', e => toast('Erro: ' + (e.message || e.error), 'erro', 15000));
+  window.addEventListener('unhandledrejection', e => toast('Erro: ' + ((e.reason && e.reason.message) || e.reason), 'erro', 15000));
   rend.aoCarregar = () => { botoesVideo(); if (proj) rend.aplicarTransporte(proj, null); };
   window.addEventListener('error', e => toast('Erro inesperado: ' + e.message + ' (avise o suporte RMD)', 'erro'));
   window.addEventListener('unhandledrejection', e => toast('Erro: ' + (e.reason?.message || e.reason), 'erro'));
@@ -225,18 +228,24 @@
     for (const a of arqs) {
       const tipo = RMD.formatoAceito(a);
       if (!tipo) { toast('“' + a.name + '” não é imagem nem vídeo. Use JPG, PNG, WEBP, SVG, MP4 ou WebM.', 'erro'); continue; }
-      status('Abrindo ' + a.name + '…', 'aviso');
+      toast('Abrindo ' + (a.name || 'arquivo') + '…', 'aviso', 20000);
       try {
-        const info = await RMD.testarArquivo(a, tipo);
-        const mime = a.type || (tipo === 'video' ? 'video/mp4' : 'image/jpeg');
-        // No Android, guardar o arquivo da galeria direto no banco pode falhar: guarda uma cópia dos bytes.
-        const copia = new Blob([await a.arrayBuffer()], { type: mime });
+        let info, mime, copia;
+        const pronta = tipo === 'imagem' ? await RMD.prepararImagem(a) : null;
+        if (pronta) { info = { w: pronta.w, h: pronta.h }; mime = pronta.mime; copia = pronta.blob; }
+        else {
+          info = await RMD.testarArquivo(a, tipo);
+          mime = a.type || (tipo === 'video' ? 'video/mp4' : 'image/jpeg');
+          // No Android, guardar o arquivo da galeria direto no banco pode falhar: guarda uma cópia dos bytes.
+          copia = new Blob([await a.arrayBuffer()], { type: mime });
+        }
         const m = { id: RMD.novoId('mid'), nome: a.name || ('midia-' + Date.now()), tipo, mime, tamanho: a.size, largura: info.w, altura: info.h, criado: Date.now(), blob: copia };
         await RMD.db.salvarMidia(m);
         if (!primeiro) primeiro = m; ok++;
-      } catch (err) { toast('“' + a.name + '”: ' + err.message, 'erro'); }
+      } catch (err) { toast('“' + (a.name || 'arquivo') + '”: ' + (err && err.name === 'QuotaExceededError' ? 'sem espaço no aparelho para guardar.' : (err && err.message) || err), 'erro', 15000); }
     }
     await carregarBiblioteca();
+    if (!ok && arqs.length) return;
     if (primeiro && usar) {
       marcar();
       let s = sup();
@@ -535,7 +544,7 @@
     if (pedidoInstalar) { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if (r.outcome === 'accepted') toast('Instalando…', 'ok'); }
     else toast('No Chrome/Edge: menu ⋮ › “Instalar aplicativo” (ou “Adicionar à tela inicial” no Android).', 'aviso', 8000);
   };
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.2.0', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.2.1', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
 
   /* ------------------------------------------------------------ controle pelo celular (servidor local) */
   let remoto = { ativo: false, tEnv: 0, celulares: 0 };
