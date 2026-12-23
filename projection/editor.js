@@ -544,7 +544,7 @@
     if (pedidoInstalar) { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if (r.outcome === 'accepted') toast('Instalando…', 'ok'); }
     else toast('No Chrome/Edge: menu ⋮ › “Instalar aplicativo” (ou “Adicionar à tela inicial” no Android).', 'aviso', 8000);
   };
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.2.1', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.2.2', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
 
   /* ------------------------------------------------------------ controle pelo celular (servidor local) */
   let remoto = { ativo: false, tEnv: 0, celulares: 0 };

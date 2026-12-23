@@ -10,7 +10,7 @@
 <aside class="panel"><div class="section"><h3>AMBIENTE</h3><button id="roomButton">Carregar foto da parede / ambiente</button><p>Use uma foto do local onde pretende projetar. A foto fica somente neste aparelho e é lembrada na próxima vez.</p><div class="status" id="status">Aguardando o projeto do editor…</div></div>
 <div class="section"><h3>PROJEÇÃO</h3><div class="field"><label>Opacidade <output id="opVal">90%</output></label><input id="op" type="range" min="10" max="100" value="90"></div><div class="field"><label>Luminosidade <output id="lightVal">100%</output></label><input id="light" type="range" min="30" max="150" value="100"></div><div class="field"><label>Mistura com a parede</label><select id="blend" style="width:100%;background:#0b1422;color:#e6f0ff;border:1px solid #30425a;border-radius:8px;padding:8px"><option value="screen">Luz sobre a parede (mais real)</option><option value="source-over">Imagem normal</option></select></div><p>Simulação aproximada para avaliar posição, tamanho e perspectiva. O brilho real depende do projetor e da luz do ambiente.</p></div>
 <div class="section"><h3>CONTROLES</h3><button id="hide">Ocultar / mostrar projeção</button><button id="saveShot">Salvar imagem da prévia</button><p>Os quatro cantos são independentes e a imagem é deformada em perspectiva de verdade.</p></div></aside></main>
-<script src="./engine.js?v=3.2.1"></script>
+<script src="./engine.js?v=3.2.2"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id), canvas = $('preview'), ctx = canvas.getContext('2d');

@@ -72,6 +72,7 @@ Dicas: use a resolução do projeto igual à do projetor (aba Projeto), deixe o 
 
 ## Histórico de versões
 
+- **3.2.2 (23/12/2026)** — ícone próprio novo (projetor projetando numa tela mapeada), também em versão para Android e iPhone.
 - **3.2.1 (23/12/2026)** — fotos do celular: reduz fotos enormes para até 4096 px, corrige a rotação da câmera, abre fotos que o navegador recusava, avisa sobre fotos HEIC e mostra na tela qualquer erro ao adicionar mídia.
 - **3.2.0 (23/12/2026)** — no celular: a imagem ocupa a tela e as ferramentas ficam num menu embaixo (Mídia, Ferramentas, Superfícies, Projetor, Projeto) que abre as opções em pastas; correção para guardar fotos da galeria do Android; pontos maiores na prévia no ambiente.
 - **3.1.0 (23/12/2026)** — modo **Projetar daqui** para usar só o celular/tablet ligado ao projetor: tela cheia deitada, tela sempre acesa, menu por toque longo, ajuste dos cantos e da malha na própria projeção; layout compacto para celular deitado; pontos de toque maiores.

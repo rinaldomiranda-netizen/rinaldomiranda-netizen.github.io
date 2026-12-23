@@ -26,7 +26,7 @@ PASTA = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(PASTA, "app")
 SITE = "https://rinaldomiranda-netizen.github.io/projection/"
 ARQUIVOS = ["index.html", "editor.js", "engine.js", "qrcode.js", "output.html", "environment.html", "remoto.html",
-            "manifest.webmanifest", "sw.js", "icon.svg", "icon-192.png", "icon-512.png", "icon.ico", "README.md"]
+            "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "icon.ico", "README.md"]
 VERSAO = "3.1.0"
 
 _trava = threading.Lock()
