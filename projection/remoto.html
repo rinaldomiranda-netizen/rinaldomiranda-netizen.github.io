@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest">
+<title>RMD Projection • Controle</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#172a4b,transparent 50%),#080d18;color:#eef5ff;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 12px 40px}
+h1{font-size:17px;margin:4px 0 2px;display:flex;align-items:center;gap:10px}.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,#38d8ee,#8768f7);display:grid;place-items:center;color:#07111d;font-weight:950}
+.st{font-size:12px;color:#8fa1bb;margin:0 0 12px}.st b{color:#86efac}.st b.off{color:#fb7185}
+.card{background:#101827;border:1px solid #26354b;border-radius:16px;padding:14px;margin:12px 0}
+.card h2{font-size:11px;letter-spacing:1px;color:#90a5c0;margin:0 0 10px}
+button{width:100%;font:650 15px system-ui;color:#eef5ff;border:1px solid #33445e;background:#18253a;border-radius:12px;padding:13px 10px;margin:4px 0;cursor:pointer;min-height:48px}
+button:active{transform:scale(.98)}button.pri{background:linear-gradient(110deg,#078cae,#5c55db);border:0}button.on{background:#10364a;border-color:#20b9d3;color:#a5f3fc}button.alerta{background:#3b1520;border-color:#fb7185;color:#ffe4e6}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g2 button,.g3 button,.g4 button{margin:0}
+select{width:100%;background:#0b1422;color:#e6f0ff;border:1px solid #30425a;border-radius:10px;padding:12px;font-size:15px}
+.sup{border:1px solid #293c55;border-radius:14px;padding:10px;margin:8px 0;background:#0b1524}.sup.sel{border-color:#22b8d1;background:#0e2638}
+.sup .top{display:flex;align-items:center;gap:8px}.sup .n{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#123a53,#37316d);display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.sup .t{flex:1;min-width:0}.sup .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sup .t span{font-size:12px;color:#8499b5}
+.sup .top button{width:auto;min-height:40px;padding:8px 12px;margin:0}
+label{display:flex;justify-content:space-between;font-size:12px;color:#c4d2e5;margin:10px 0 4px}input[type=range]{width:100%;accent-color:#38d8ee;height:30px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:10px auto 0}.pad button{font-size:24px;margin:0;min-height:62px}
+.vazio{color:#8296b1;font-size:13px}
+#msg{position:fixed;left:12px;right:12px;bottom:12px;background:#121d30f5;border:1px solid #3a4d68;border-radius:14px;padding:12px;display:none;font-size:14px}
+</style></head><body>
+<h1><span class="logo">P</span>RMD Projection • Controle</h1>
+<p class="st" id="st">Conectando ao computador…</p>
+
+<div class="card"><h2>PROJETOR</h2>
+ <button id="bPreta" class="alerta">■ Tela preta</button>
+ <button id="bRestaurar" class="pri">▶ Mostrar conteúdo</button>
+ <div class="g2"><button data-padrao="grade">Grade</button><button data-padrao="barras">Barras de cores</button></div>
+ <div class="g2" style="margin-top:8px"><button data-padrao="branca">Tela branca</button><button id="bIds">Identificar</button></div>
+ <button id="bAbrirSaida">Abrir janela do projetor no computador</button>
+</div>
+
+<div class="card"><h2>SUPERFÍCIES</h2><div id="lista"><p class="vazio">Aguardando o editor…</p></div></div>
+
+<div class="card" id="cAjuste"><h2>AJUSTE FINO DA SUPERFÍCIE SELECIONADA</h2>
+ <div class="g4" id="cantos"><button data-c="0">Canto 1</button><button data-c="1">Canto 2</button><button data-c="2">Canto 3</button><button data-c="3">Canto 4</button></div>
+ <button id="bInteira" style="margin-top:8px">Mover a superfície inteira</button>
+ <div class="g3" style="margin-top:8px"><button data-passo="1">1 px</button><button data-passo="5" class="on">5 px</button><button data-passo="20">20 px</button></div>
+ <div class="pad"><span></span><button data-d="0,-1">↑</button><span></span><button data-d="-1,0">←</button><button id="bDesfazer" style="font-size:14px">↶ Desfazer</button><button data-d="1,0">→</button><span></span><button data-d="0,1">↓</button><span></span></div>
+</div>
+
+<div class="card"><h2>PROJETO</h2><select id="selProj"></select><button id="bAbrirProj">Abrir este projeto no computador</button></div>
+<div id="msg"></div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let est = null, alvo = 0, passo = 5, inteira = false;
+  const msg = t => { const m = $('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(msg.t); msg.t = setTimeout(() => m.style.display = 'none', 3000); };
+  async function cmd(c, extra) {
+    try { const r = await fetch('./api/cmd', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ cmd: c }, extra || {})) }); const j = await r.json(); if (!j.ok) msg(j.erro || 'O computador não recebeu.'); else if (!j.editores) msg('O editor não está aberto no computador.'); }
+    catch (e) { msg('Sem conexão com o computador. Confira se está no mesmo Wi-Fi.'); }
+  }
+  function conectar() {
+    const es = new EventSource('./api/eventos?papel=celular');
+    es.onopen = () => $('st').innerHTML = 'Computador: <b>conectado</b>';
+    es.onerror = () => $('st').innerHTML = 'Computador: <b class="off">sem conexão — tentando de novo…</b>';
+    es.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (_) { return; } if (d.tipo === 'estado') { est = d.estado; tela(); } else if (d.tipo === 'editores') { if (!d.n) $('st').innerHTML = 'Computador: <b>conectado</b> · <b class="off">editor fechado</b>'; } };
+  }
+  function el(t, a, ...f) { const e = document.createElement(t); Object.entries(a || {}).forEach(([k, v]) => k.startsWith('on') ? e[k] = v : k === 'class' ? e.className = v : e.setAttribute(k, v)); f.flat().forEach(x => e.append(x)); return e; }
+  function tela() {
+    if (!est) return;
+    $('st').innerHTML = 'Computador: <b>conectado</b> · Projeto: <b style="color:#a5f3fc">' + (est.nome || '') + '</b> · Projetor: ' + (est.saidasAbertas?.length ? '<b>aberto</b>' : '<b class="off">fechado</b>');
+    const pr = est.saida || {};
+    $('bPreta').textContent = pr.preta ? '■ Tela preta (ligada)' : '■ Tela preta';
+    document.querySelectorAll('[data-padrao]').forEach(b => b.classList.toggle('on', pr.padrao === b.dataset.padrao));
+    $('bIds').classList.toggle('on', !!pr.ids);
+    const l = $('lista'); l.innerHTML = '';
+    (est.superficies || []).forEach(s => {
+      const sel = s.id === est.selecionada;
+      const box = el('div', { class: 'sup' + (sel ? ' sel' : '') },
+        el('div', { class: 'top', onclick: () => cmd('selecionar', { sup: s.id }) }, el('div', { class: 'n' }, String(s.n).padStart(2, '0')), el('div', { class: 't' }, el('b', {}, s.nome), el('span', {}, s.conteudo)),
+          el('button', { class: s.visivel ? 'on' : '', onclick: ev => { ev.stopPropagation(); cmd('visivel', { sup: s.id, valor: !s.visivel }); } }, s.visivel ? '👁 Visível' : '🚫 Oculta')));
+      const op = el('input', { type: 'range', min: '0', max: '100', value: String(Math.round(s.opacidade * 100)) }); const lab = el('label', {}, 'Opacidade', el('span', {}, Math.round(s.opacidade * 100) + '%'));
+      op.oninput = () => lab.lastChild.textContent = op.value + '%'; op.onchange = () => cmd('opacidade', { sup: s.id, valor: op.value / 100 });
+      box.append(lab, op);
+      if (s.video) box.append(el('div', { class: 'g2', style: 'margin-top:8px' }, el('button', { onclick: () => cmd('tocar', { sup: s.id, valor: !s.tocando }) }, s.tocando ? 'Ⅱ Pausar' : '▶ Reproduzir'), el('button', { onclick: () => cmd('reiniciar', { sup: s.id }) }, '↺ Do início')));
+      const sm = el('select', {}, el('option', { value: '' }, '— Sem conteúdo —'), (est.midias || []).map(m => el('option', { value: m.id }, (m.tipo === 'video' ? '▶ ' : '▧ ') + m.nome)));
+      sm.value = (est.midias || []).find(m => m.nome === s.conteudo)?.id || ''; sm.onchange = () => cmd('midia', { sup: s.id, valor: sm.value });
+      box.append(el('label', {}, 'Mídia'), sm);
+      l.append(box);
+    });
+    if (!(est.superficies || []).length) l.append(el('p', { class: 'vazio' }, 'Nenhuma superfície no projeto.'));
+    const sp = $('selProj'), atual = sp.value; sp.innerHTML = ''; (est.projetos || []).forEach(p => sp.append(el('option', { value: p.id }, p.nome))); sp.value = atual || '';
+  }
+  $('bPreta').onclick = () => cmd('preta', { valor: !(est?.saida?.preta) });
+  $('bRestaurar').onclick = () => cmd('restaurar');
+  document.querySelectorAll('[data-padrao]').forEach(b => b.onclick = () => cmd('padrao', { valor: est?.saida?.padrao === b.dataset.padrao ? null : b.dataset.padrao }));
+  $('bIds').onclick = () => cmd('ids', { valor: !(est?.saida?.ids) });
+  $('bAbrirSaida').onclick = () => { cmd('abrirSaida', { valor: 1 }); msg('Se o computador bloquear a janela, toque em “Abrir saída” no próprio computador.'); };
+  document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { alvo = +b.dataset.c; inteira = false; marcar(); });
+  $('bInteira').onclick = () => { inteira = !inteira; marcar(); };
+  document.querySelectorAll('[data-passo]').forEach(b => b.onclick = () => { passo = +b.dataset.passo; document.querySelectorAll('[data-passo]').forEach(x => x.classList.toggle('on', x === b)); });
+  function marcar() { document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', !inteira && +b.dataset.c === alvo)); $('bInteira').classList.toggle('on', inteira); }
+  marcar();
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const [x, y] = b.dataset.d.split(',').map(Number); if (!est?.selecionada) return msg('Toque numa superfície primeiro.'); if (inteira) cmd('moverSup', { sup: est.selecionada, dx: x * passo, dy: y * passo }); else cmd('canto', { sup: est.selecionada, i: alvo, dx: x * passo, dy: y * passo }); });
+  $('bDesfazer').onclick = () => cmd('desfazer');
+  $('bAbrirProj').onclick = () => { if ($('selProj').value) cmd('abrirProjeto', { valor: $('selProj').value }); };
+  conectar();
+})();
+</script></body></html>
