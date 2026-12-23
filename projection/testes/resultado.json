@@ -1,0 +1,204 @@
+{
+ "data": "2026-12-23 08:45",
+ "navegador": "Google Chrome (Playwright)",
+ "url": "http://localhost:8765/projection/",
+ "aprovados": 39,
+ "total": 39,
+ "itens": [
+  {
+   "item": "Aplicação abre sem erro",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Importar imagem (botão Escolher)",
+   "resultado": "APROVADO",
+   "detalhe": "cor no centro [30, 90, 200, 255]"
+  },
+  {
+   "item": "Importar vídeo MP4 e reproduzir",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Pausar e retomar vídeo",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Arrastar e soltar mídia (WebM)",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Arquivo inválido mostra erro e não trava",
+   "resultado": "APROVADO",
+   "detalhe": "“ruim.png”: Não foi possível abrir esta imagem. Use JPG, PNG ou WEBP."
+  },
+  {
+   "item": "Substituir mídia da superfície",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Ajustar escala e enquadramento",
+   "resultado": "APROVADO",
+   "detalhe": "[1.5, 'cover']"
+  },
+  {
+   "item": "Remover mídia da biblioteca",
+   "resultado": "APROVADO",
+   "detalhe": "3 → 2"
+  },
+  {
+   "item": "Cantos: arrastar o canto 1 deforma a imagem",
+   "resultado": "APROVADO",
+   "detalhe": "canto={'x': 480, 'y': 216} fora=[5, 8, 13] dentro=[255, 255, 0]"
+  },
+  {
+   "item": "Desfazer e refazer",
+   "resultado": "APROVADO",
+   "detalhe": "0 → 480"
+  },
+  {
+   "item": "Criar nova superfície",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Criar recorte retangular",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Inverter recorte (máscara)",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Criar recorte poligonal",
+   "resultado": "APROVADO",
+   "detalhe": "pontos=5"
+  },
+  {
+   "item": "Editar pontos do recorte",
+   "resultado": "APROVADO",
+   "detalhe": "640 → 582"
+  },
+  {
+   "item": "Malha de deformação (mover ponto)",
+   "resultado": "APROVADO",
+   "detalhe": "{'x': 96.0000182748538, 'y': 43.20002512792405}"
+  },
+  {
+   "item": "Restaurar malha",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Ajustar opacidade",
+   "resultado": "APROVADO",
+   "detalhe": "0.4"
+  },
+  {
+   "item": "Ocultar superfície",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Abrir saída e enviar imagem para o projetor",
+   "resultado": "APROVADO",
+   "detalhe": "cor [255, 255, 0]"
+  },
+  {
+   "item": "Indicador de projetor conectado",
+   "resultado": "APROVADO",
+   "detalhe": "Projetor: conectado"
+  },
+  {
+   "item": "Controlar tela preta",
+   "resultado": "APROVADO",
+   "detalhe": "preta=[0, 0, 0] volta=[255, 255, 0]"
+  },
+  {
+   "item": "Padrões de calibração no projetor (barras, branca, grade)",
+   "resultado": "APROVADO",
+   "detalhe": "barra=[255, 255, 255] branca=[255, 255, 255]"
+  },
+  {
+   "item": "Fechar e reabrir a saída",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Prévia no ambiente: recebe o projeto, carrega a foto e ajusta os cantos",
+   "resultado": "APROVADO",
+   "detalhe": "Foto do ambiente carregada · canto 1 em {'x': 384.0000141530797, 'y': 107.99998582695021}"
+  },
+  {
+   "item": "Salvar e abrir o projeto de novo (com a mídia)",
+   "resultado": "APROVADO",
+   "detalhe": "superfícies=2 cor=[255, 255, 0]"
+  },
+  {
+   "item": "Exportar configuração",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Exportar pacote com mídias",
+   "resultado": "APROVADO",
+   "detalhe": "1 mídias"
+  },
+  {
+   "item": "Importar projeto/pacote",
+   "resultado": "APROVADO",
+   "detalhe": "['Meu primeiro projeto (importado)', 'Meu primeiro projeto']"
+  },
+  {
+   "item": "Importar arquivo errado mostra erro",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Duplicar e excluir projetos",
+   "resultado": "APROVADO",
+   "detalhe": "2 → 3 → 2"
+  },
+  {
+   "item": "Alternar tela cheia",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Editor no celular (toque, adicionar mídia)",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Celular conecta e recebe o projeto",
+   "resultado": "APROVADO",
+   "detalhe": "No celular (mesmo Wi-Fi), leia o código ou abra:http://192.0.2.2:8770/remoto.htm"
+  },
+  {
+   "item": "Celular liga e desliga a tela preta",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Celular ajusta os cantos",
+   "resultado": "APROVADO",
+   "detalhe": "0 → 20"
+  },
+  {
+   "item": "Celular altera a opacidade",
+   "resultado": "APROVADO",
+   "detalhe": "0.3"
+  },
+  {
+   "item": "Sem erros de JavaScript durante o teste",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  }
+ ]
+}

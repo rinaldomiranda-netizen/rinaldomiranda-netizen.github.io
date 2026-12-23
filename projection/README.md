@@ -1,33 +1,67 @@
-# RMD Projection Studio
+# RMD Projection Studio 3.0
 
-Aplicação web instalável (PWA) para edição de máscaras de projeção.
+Projeção mapeada (projection mapping) para computador, projetor e celular. Funciona no navegador (Chrome ou Edge) e pode ser instalado como aplicativo.
 
-## Interface e ferramentas
-- Editor redesenhado em painel de trabalho com ferramentas laterais, área de cena e inspetor de propriedades.
-- Importação de imagens e vídeos por seletor ou arrastar e soltar.
-- Ferramentas de seleção, retângulo e polígono.
-- Ajuste dos pontos da máscara, desfazer/refazer e restauração da forma.
-- Controle de opacidade, escala, enquadramento, volume e suavização da borda.
-- Padrões de calibração: grade, barras de cores e tela preta.
-- Prévia de ambiente em janela separada: carregue uma foto do local, ajuste quatro cantos em perspectiva, opacidade, luminosidade e escala; exporte uma captura da simulação.
-- Exportação e importação das configurações do projeto em JSON.
-- Atalhos de teclado e layout adaptável para tablet e computador.
+- **Site:** https://rinaldomiranda-netizen.github.io/projection/
+- **No computador da RMD:** ícone **RMD Projection Studio** na Área de Trabalho (liga o servidor local e o controle pelo celular).
 
-## Saída independente
-Abra **Abrir saída**, mova a janela `output.html` para a segunda tela/projetor e coloque-a em tela cheia. O editor e a saída se comunicam em tempo real pelo BroadcastChannel do navegador. O navegador pode bloquear pop-ups; permita pop-ups para este site se necessário.
+## O que ele faz
+
+| Recurso | Como usar |
+|---|---|
+| Importar imagem e vídeo | **＋ Adicionar mídia**, **Escolher imagem ou vídeo** ou arrastar o arquivo para a área central. Aceita JPG, PNG, WEBP, GIF, SVG, AVIF, MP4 (H.264), WebM e os demais formatos que o navegador abre. Arquivo inválido mostra o motivo e não trava o editor. |
+| Biblioteca de mídia | Aba **Mídia**: os arquivos ficam guardados no próprio aparelho (IndexedDB) e voltam quando o projeto é aberto de novo. Usar, trocar e remover. |
+| Várias superfícies | **＋ Superfície**. Cada uma tem nome, mídia ou padrão de teste, opacidade, brilho, recorte, malha, mistura de bordas, projetor de destino e pode ser ocultada, duplicada, reordenada e excluída. |
+| Corner pin (perspectiva real) | Ferramenta **Cantos**: os 4 cantos são independentes e a imagem é deformada por homografia (perspectiva de verdade, não só “esticar”). |
+| Malha de deformação | Ferramenta **Malha**: 1 a 12 colunas e linhas de pontos para deformar partes da imagem (objetos curvos). **Restaurar malha** volta ao normal. |
+| Recorte (máscara) | **Recorte** (retângulo) e **Polígono**: desenha a área visível dentro da superfície, edita os pontos, inverte e suaviza a borda. |
+| Mistura de bordas | Esquerda, direita, cima e baixo + curva (gama): escurece suavemente a área em comum entre dois projetores (edge blending). |
+| Vários projetores | Aba **Projeto › Projetores (saídas)**: cada projetor mostra uma parte da área de trabalho. **＋** cria o próximo projetor à direita com 15% de sobreposição. Cada um abre em `output.html?saida=N`. |
+| Saída do projetor | **▣ Abrir saída**: arraste a janela para o projetor e toque em **Tela cheia** (ou duplo clique / tecla F). Sem menus na projeção (os botões somem sozinhos). Teclas: F tela cheia, B tela preta, I identificar. |
+| Calibração | Grade (cantos numerados, centro e círculo para conferir a proporção), barras de cores com escala de cinza, tela branca, tela preta e identificação das superfícies — vão direto para o projetor. |
+| Prévia no ambiente | Foto da parede + 4 cantos com perspectiva real, opacidade, luminosidade e modo “luz sobre a parede”. A foto e os cantos ficam lembrados. |
+| Projetos | Salvamento automático no aparelho. Aba **Projeto**: novo, abrir, duplicar, renomear, excluir. Exportar configuração (`.rmdproj.json`) ou **pacote com as mídias** (`.rmdpack.json`) para levar a outro computador. Importa também projetos da versão 2. |
+| Controle pelo celular | Abrindo pelo ícone do computador, a aba **Projeto** mostra um QR Code. O celular (mesmo Wi-Fi, sem internet) controla: tela preta, padrões, identificar, superfícies (mostrar/ocultar, opacidade, mídia, tocar/pausar vídeo), ajuste fino dos cantos com setas, mover a superfície, desfazer e abrir projetos. |
+| Desfazer / refazer | Ctrl+Z / Ctrl+Y (até 80 passos). |
 
 ## Instalação
-Abra `/projection/` em Chrome ou Edge. No Android, use o menu do navegador e escolha **Instalar aplicativo** ou **Adicionar à tela inicial**.
 
-## Prévia no ambiente
-Use **Prévia no ambiente** no computador, envie uma foto da parede ou do local, e arraste os quatro pontos para encaixar a projeção na superfície. A ferramenta é uma simulação visual aproximada; não mede distância, brilho real, lente ou geometria física do projetor.
+**Windows (computador da RMD):** pasta `Desktop\ALFA\modules\projection-studio`. O arquivo `RMD Projection Studio.bat` cria o ícone na Área de Trabalho e abre o editor. Precisa do Python 3 (já instalado no computador). Na primeira vez o Windows pode perguntar sobre o Firewall: permita em **redes privadas** para o celular conseguir conectar. Com internet, ele baixa sozinho a versão nova do site.
 
-## Limitações atuais
-- Esta versão usa uma máscara poligonal para recortar a mídia; o mapeamento de perspectiva por quatro cantos (corner-pin), malha de deformação, múltiplas superfícies independentes e mistura entre projetores ainda não estão implementados.
-- A saída em segunda janela depende de o navegador permitir pop-ups e de o sistema operacional reconhecer o projetor como segunda tela.
-- Para melhor compatibilidade de vídeo, prefira MP4 (H.264) ou WebM.
-- Os arquivos de mídia permanecem no aparelho; o arquivo de projeto exporta configurações, não incorpora a mídia.
-- O processamento é local no navegador; não existe envio de mídia para servidor.
+**Qualquer computador:** abra o site no Chrome ou Edge e use **Instalar o RMD Projection Studio** (aba Projeto) ou o ícone de instalar na barra de endereço.
 
-## Referência de pesquisa
-A organização das ferramentas e os recursos de saída independente foram planejados após estudar projetos públicos de projection mapping, incluindo SurfaceMap. Este projeto tem implementação própria; não incorpora código ou ativos do repositório de referência.
+**Android:** abra o site no Chrome › menu ⋮ › **Instalar aplicativo**. Para usar como controle remoto, leia o QR Code mostrado no computador.
+
+## Arquivos
+
+- `index.html` + `editor.js` — editor.
+- `engine.js` — motor compartilhado: banco local, geometria (homografia, malha, recorte) e renderização WebGL.
+- `output.html` — saída do projetor (`?saida=2` para o segundo projetor).
+- `environment.html` — prévia no ambiente.
+- `remoto.html` — controle pelo celular.
+- `servidor/` — servidor local em Python (sem instalar nada): serve o aplicativo, liga o celular por Server-Sent Events + HTTP na rede local e atualiza os arquivos pelo site.
+- `testes/teste_aceitacao.py` — teste automático no Chrome (Playwright) com todos os itens da lista de aceitação; resultado em `testes/resultado.json` e capturas em `testes/fotos/`.
+- `qrcode.js` — gerador de QR Code (Kazuhiko Arase, licença MIT).
+
+## Formatos e limites
+
+- Vídeo: prefira **MP4 (H.264)** ou **WebM**. HEVC/H.265 e alguns MOV não abrem no Chrome/Edge do Windows sem extensão.
+- As mídias ficam no navegador/aparelho onde foram adicionadas. Para outro computador, use **Exportar com as mídias**.
+- Arquivos muito grandes (vídeos de vários GB) dependem do espaço livre que o navegador permite.
+- O controle pelo celular só funciona abrindo pelo ícone do computador (servidor local). Pelo site na internet ele não liga, porque o navegador não deixa uma página da internet falar com a rede de casa.
+- A prévia no ambiente é uma simulação visual; não mede lente, distância nem brilho real do projetor.
+- O som do vídeo sai na janela do projetor (o editor fica mudo). Se o navegador bloquear o som, toque em **🔈 Ativar som** na janela do projetor.
+
+## Solução de problemas
+
+- **Botão não abre a janela do projetor:** o navegador bloqueou pop-up. Clique no ícone de bloqueio na barra de endereço e permita para o site.
+- **Projetor mostra a versão antiga:** feche e abra de novo com internet (o aplicativo sempre busca a versão nova primeiro).
+- **Celular não conecta:** confira o mesmo Wi-Fi, permita o Python no Firewall (redes privadas) e use o endereço mostrado na aba Projeto.
+- **Imagem desalinhada:** use a Grade de calibração e ajuste os cantos; o círculo da grade deve aparecer redondo.
+
+## Histórico de versões
+
+- **3.0.0 (23/12/2026)** — várias superfícies, corner pin com perspectiva real, malha de deformação, recortes editáveis, mistura de bordas, vários projetores, biblioteca de mídia guardada no aparelho, gerenciador de projetos, pacote com mídias, padrões de calibração completos, prévia no ambiente com perspectiva real, controle pelo celular (servidor local), ícone no computador e teste automático no Chrome.
+- **2.x (14/12/2026)** — editor com uma máscara poligonal, saída em segunda janela e prévia no ambiente.
+
+Referência de estudo: projetos públicos de projection mapping (ex.: SurfaceMap). Implementação própria, sem código copiado.
