@@ -3,204 +3,211 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d18"><meta name="description" content="RMD Projection Studio — editor de projeção mapeada.">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><link rel="apple-touch-icon" href="./icon-192.png">
 <title>RMD Projection Studio</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--panel2:#141f31;--line:#26354b;--muted:#8fa1bb;--text:#eef5ff;--cyan:#38d8ee;--blue:#548cff;--violet:#8768f7;--green:#43d9a2;--danger:#fb7185;--shadow:0 18px 55px #0006}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{background:radial-gradient(ellipse at 50% -25%,#172a4b 0,transparent 45%),var(--bg)}
-button,input{font:inherit}button{cursor:pointer;color:var(--text);border:1px solid #33445e;background:#18253a;border-radius:10px;padding:9px 12px;font-weight:650;transition:.16s ease}button:hover{border-color:#4f789d;background:#20324c;transform:translateY(-1px)}button:active{transform:translateY(0)}button:disabled{opacity:.35;cursor:not-allowed;transform:none}button.primary{background:linear-gradient(110deg,#078cae,#5c55db);border:0;box-shadow:0 7px 22px #155e9a44}button.primary:hover{filter:brightness(1.12)}button.ghost{background:transparent;border-color:transparent;color:#a9bad0}button.danger{color:#fecdd3;border-color:#743849;background:#351b2a}button.active{background:#10364a;border-color:#20b9d3;color:#a5f3fc}
-header{height:66px;display:flex;align-items:center;gap:18px;padding:0 20px;border-bottom:1px solid #25334a;background:#0b1220ed;position:sticky;top:0;z-index:10;backdrop-filter:blur(16px)}
-.brand{display:flex;align-items:center;gap:11px;min-width:245px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(140deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#07111d;font-size:22px;font-weight:950;box-shadow:0 5px 22px #22d3ee35}.brandname{font-weight:850;letter-spacing:.1px}.brandmeta{font-size:10px;letter-spacing:1.45px;color:#8194ae;margin-top:2px}.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.save-indicator{font-size:11px;color:var(--green);padding:0 8px}.top-actions button{white-space:nowrap}
-.workspace{height:calc(100vh - 66px);min-height:620px;display:grid;grid-template-columns:66px minmax(350px,1fr) 292px;gap:0}
-.rail{background:#0b1321;border-right:1px solid var(--line);display:flex;align-items:center;flex-direction:column;gap:9px;padding:14px 8px}.rail button{width:46px;height:46px;padding:0;display:grid;place-items:center;font-size:19px;border-color:transparent;background:transparent;color:#91a4bf;border-radius:13px}.rail button.active{color:#a5f3fc;background:#10354a;border-color:#1e7185}.rail .rail-label{font-size:9px;color:#71839d;text-align:center;margin-top:-5px}.rail-sep{height:1px;width:34px;background:#26364d;margin:5px 0}
-.center{min-width:0;display:flex;flex-direction:column;background:#0b1220}.canvas-toolbar{height:58px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto}.toolbar-label{font-size:10px;letter-spacing:1.1px;color:#71839b;font-weight:800;margin-right:3px}.toolbar-divider{height:25px;width:1px;background:#29384d;margin:0 4px;flex:none}.canvas-toolbar button{white-space:nowrap;padding:8px 11px;font-size:12px}.tool-active{background:#10384b;border-color:#167d91;color:#a5f3fc}
-.stage-wrap{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:22px;background-color:#090f1b;background-image:radial-gradient(#263650 1px,transparent 1px);background-size:20px 20px;overflow:hidden}
-.stage-frame{position:relative;max-width:100%;max-height:100%;box-shadow:var(--shadow);border:1px solid #35465f;background:#05080e}.stage-frame canvas{display:block;width:100%;height:100%;touch-action:none;max-width:100%;max-height:calc(100vh - 210px)}
-.empty{width:min(500px,90%);padding:35px 28px;text-align:center;border:1px dashed #3a506e;border-radius:18px;background:#111d2dcc;color:#9aacc4}.empty-icon{font-size:38px;margin-bottom:10px}.empty h2{font-size:19px;color:#eaf3ff;margin:0 0 8px}.empty p{line-height:1.6;margin:0 0 18px}.drop-hint{font-size:11px;color:#6f87a5;margin-top:12px}
-.stage-hud{position:absolute;left:18px;top:16px;display:flex;gap:7px;pointer-events:none}.hud-pill{font-size:10px;letter-spacing:.4px;background:#101b2ddc;border:1px solid #30425b;border-radius:30px;padding:6px 9px;color:#9eb2cc;backdrop-filter:blur(10px)}.stage-help{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);font-size:10px;color:#7890ac;background:#0d1728d9;border:1px solid #283b55;padding:7px 12px;border-radius:30px;white-space:nowrap;pointer-events:none}
-.bottom-bar{height:55px;border-top:1px solid var(--line);display:flex;align-items:center;gap:15px;padding:0 16px;color:#8da1bb;font-size:11px}.bottom-bar strong{color:#d9e8fa;font-weight:700}.bottom-spacer{flex:1}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 10px #43d9a2}
-.inspector{background:#101827;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.inspector-head{padding:17px 16px 13px;border-bottom:1px solid var(--line)}.inspector-head h2{font-size:14px;margin:0 0 4px}.inspector-head p{margin:0;font-size:11px;color:var(--muted)}.tabs{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}.tabs button{flex:1;font-size:11px;padding:8px 5px;background:transparent;border-color:transparent;color:#91a2ba}.tabs button.active{background:#1b2b43;border-color:#344963;color:#dcecff}
-.inspector-body{overflow:auto;padding:0 16px 18px}.group{padding:16px 0;border-bottom:1px solid #26354a}.group:last-child{border-bottom:0}.group-title{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:1px;font-weight:850;color:#90a5c0;margin-bottom:12px}.field{margin:11px 0}.field label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#c4d2e5;margin-bottom:7px}.field output{color:#8fe8f2;font-variant-numeric:tabular-nums}.field input[type=range]{width:100%;accent-color:var(--cyan)}.field input[type=number],.field select{width:100%;background:#0b1422;color:#e6f0ff;border:1px solid #30425a;border-radius:8px;padding:8px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{width:100%}.subtext{font-size:10px;line-height:1.5;color:#7589a5;margin:8px 0 0}.media-card{display:flex;align-items:center;gap:10px;padding:10px;background:#0b1524;border:1px solid #293c55;border-radius:11px}.media-thumb{width:42px;height:42px;border-radius:9px;background:linear-gradient(135deg,#123a53,#37316d);display:grid;place-items:center;font-size:19px}.media-name{min-width:0;flex:1}.media-name strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.media-name span{font-size:10px;color:#8499b5}.empty-state{font-size:11px;color:#8296b1;line-height:1.55}
+:root{color-scheme:dark;--bg:#080d18;--panel:#101827;--line:#26354b;--muted:#8fa1bb;--text:#eef5ff;--cyan:#38d8ee;--violet:#8768f7;--green:#43d9a2;--danger:#fb7185;--amber:#fbbf24;--shadow:0 18px 55px #0006}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:radial-gradient(ellipse at 50% -25%,#172a4b 0,transparent 45%),var(--bg)}
+button,input,select{font:inherit}
+button{cursor:pointer;color:var(--text);border:1px solid #33445e;background:#18253a;border-radius:10px;padding:9px 12px;font-weight:650;transition:.16s ease;line-height:1.25;min-height:36px;max-width:100%}
+button:hover{border-color:#4f789d;background:#20324c;transform:translateY(-1px)}button:active{transform:translateY(0)}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+button.primary{background:linear-gradient(110deg,#078cae,#5c55db);border:0;box-shadow:0 7px 22px #155e9a44}button.primary:hover{filter:brightness(1.12)}
+button.danger{color:#fecdd3;border-color:#743849;background:#351b2a}button.active{background:#10364a;border-color:#20b9d3;color:#a5f3fc}
+button.alerta{background:#3b1520;border-color:#fb7185;color:#ffe4e6;box-shadow:0 0 18px #fb718555}
+header{min-height:66px;display:flex;align-items:center;gap:14px;padding:8px 18px;border-bottom:1px solid #25334a;background:#0b1220ed;position:sticky;top:0;z-index:20;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(140deg,var(--cyan),var(--violet));display:grid;place-items:center;color:#07111d;font-size:22px;font-weight:950;box-shadow:0 5px 22px #22d3ee35;flex:none}
+.brandname{font-weight:850}.brandmeta{font-size:10px;letter-spacing:1.45px;color:#8194ae;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.estado-salvo{font-size:11px;color:var(--green);padding:0 6px;white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.conexoes{display:flex;gap:6px;font-size:10px;color:#9eb2cc}.pill{border:1px solid #30425b;border-radius:30px;padding:5px 9px;background:#101b2d;white-space:nowrap}.pill.on{border-color:#2f8f6e;color:#86efac}
+.workspace{height:calc(100vh - 66px);min-height:620px;display:grid;grid-template-columns:70px minmax(350px,1fr) 320px}
+.rail{background:#0b1321;border-right:1px solid var(--line);display:flex;align-items:center;flex-direction:column;gap:6px;padding:12px 6px;overflow-y:auto}
+.rail button{width:48px;height:44px;padding:0;display:grid;place-items:center;font-size:18px;border-color:transparent;background:transparent;color:#91a4bf;border-radius:13px;flex:none}
+.rail button.active{color:#a5f3fc;background:#10354a;border-color:#1e7185}.rail .rl{font-size:8.5px;color:#71839d;text-align:center;margin-top:-4px;letter-spacing:.4px}.rail-sep{height:1px;width:34px;background:#26364d;margin:4px 0;flex:none}
+.center{min-width:0;display:flex;flex-direction:column;background:#0b1220}
+.toolbar{min-height:56px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+.toolbar button{white-space:nowrap;padding:8px 11px;font-size:12px;flex:none}.tl{font-size:10px;letter-spacing:1.1px;color:#71839b;font-weight:800}.div{height:25px;width:1px;background:#29384d;margin:0 3px;flex:none}
+.stage-wrap{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:18px;background-color:#090f1b;background-image:radial-gradient(#263650 1px,transparent 1px);background-size:20px 20px;overflow:hidden}
+.stage-wrap.solta{outline:2px dashed var(--cyan);outline-offset:-8px}
+.stage{position:relative;box-shadow:var(--shadow);border:1px solid #35465f;background:#000;line-height:0}
+.stage canvas{display:block}#over{position:absolute;left:0;top:0;touch-action:none}
+.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.empty>div{pointer-events:auto;width:min(500px,90%);padding:30px 26px;text-align:center;border:1px dashed #3a506e;border-radius:18px;background:#111d2df0;color:#9aacc4;line-height:1.55}
+.empty h2{font-size:19px;color:#eaf3ff;margin:6px 0 8px}
+.hud{position:absolute;left:14px;top:12px;display:flex;gap:7px;pointer-events:none;flex-wrap:wrap}.hud span{font-size:10px;letter-spacing:.4px;background:#101b2ddc;border:1px solid #30425b;border-radius:30px;padding:6px 9px;color:#9eb2cc}
+.hud span.preta{background:#3b1520;border-color:#fb7185;color:#ffe4e6}
+.ajuda{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:11px;color:#9fb4cf;background:#0d1728e6;border:1px solid #283b55;padding:7px 13px;border-radius:30px;white-space:nowrap;pointer-events:none;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.bottom{min-height:44px;border-top:1px solid var(--line);display:flex;align-items:center;gap:15px;padding:6px 14px;color:#8da1bb;font-size:11px;flex-wrap:wrap}
+.bottom strong{color:#d9e8fa}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 10px #43d9a2}.dot.erro{background:var(--danger);box-shadow:0 0 10px var(--danger)}.dot.aviso{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.inspector{background:#101827;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.tabs{display:flex;gap:4px;padding:10px 12px;border-bottom:1px solid var(--line)}.tabs button{flex:1;font-size:11px;padding:8px 4px;background:transparent;border-color:transparent;color:#91a2ba}.tabs button.active{background:#1b2b43;border-color:#344963;color:#dcecff}
+.body{overflow:auto;padding:0 14px 18px;min-height:0;flex:1}
+.group{padding:14px 0;border-bottom:1px solid #26354a}.group:last-child{border-bottom:0}
+.gt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;letter-spacing:1px;font-weight:850;color:#90a5c0;margin-bottom:10px}
+.field{margin:10px 0}.field label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#c4d2e5;margin-bottom:6px}.field output{color:#8fe8f2;font-variant-numeric:tabular-nums}
+.field input[type=range]{width:100%;accent-color:var(--cyan)}
+input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#e6f0ff;border:1px solid #30425a;border-radius:8px;padding:8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.full{width:100%}.mt{margin-top:8px}
+.sub{font-size:10.5px;line-height:1.5;color:#7f93ae;margin:8px 0 0}
+.lista{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#0b1524;border:1px solid #293c55;border-radius:11px;cursor:pointer;min-width:0}
+.item.sel{border-color:#22b8d1;background:#0e2638}
+.item .n{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#123a53,#37316d);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.item .t{flex:1;min-width:0}.item .t strong{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item .t span{font-size:10px;color:#8499b5}
+.item button{min-height:30px;padding:5px 8px;font-size:12px;flex:none}
+.thumb{width:44px;height:30px;border-radius:6px;object-fit:cover;background:#16243a;flex:none;display:grid;place-items:center;font-size:14px}
+.vazio{font-size:11px;color:#8296b1;line-height:1.55;padding:6px 2px}
 .hidden{display:none!important}input[type=file]{display:none}
-@media(max-width:1050px){.workspace{grid-template-columns:58px minmax(0,1fr) 255px}.brand{min-width:205px}.inspector-body{padding:0 12px 16px}}
-@media(max-width:760px){header{height:58px;padding:0 10px;gap:8px}.brand{min-width:0}.brandmeta{display:none}.logo{width:34px;height:34px}.brandname{font-size:13px}.top-actions button{padding:8px 9px;font-size:11px}.save-indicator{display:none}.workspace{height:auto;min-height:calc(100vh - 58px);grid-template-columns:50px minmax(0,1fr);grid-template-rows:minmax(470px,65vh) auto}.rail{grid-row:1/3;padding:10px 4px}.rail button{width:40px;height:42px}.center{min-height:470px}.inspector{grid-column:2;border-left:0;border-top:1px solid var(--line);min-height:400px}.stage-wrap{padding:12px}.stage-frame canvas{max-height:52vh}.canvas-toolbar{height:52px;padding:0 8px}.bottom-bar{height:44px;padding:0 9px;gap:8px;font-size:10px}.stage-help{display:none}}
-
-/* Ajustes de alinhamento e responsividade */
-button{line-height:1.25;min-height:36px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-header{min-width:0}
-.brand,.top-actions,.save-indicator{min-width:0}
-.top-actions{flex-wrap:wrap}
-.top-actions button{flex:0 1 auto}
-.workspace,.center,.inspector,.stage-wrap,.inspector-body{min-width:0}
-.canvas-toolbar{scrollbar-width:thin}
-.canvas-toolbar button{flex:0 0 auto}
-.tabs{min-width:0}
-.tabs button{min-width:0;overflow-wrap:anywhere;line-height:1.2}
-.group-title,.field label{min-width:0;overflow-wrap:anywhere}
-.pair>*{min-width:0}
-.bottom-bar{flex-wrap:wrap;min-width:0}
-@media(max-width:900px) and (min-width:761px){
- .workspace{grid-template-columns:54px minmax(0,1fr) 235px}
- .brand{min-width:0}
- header{gap:10px;padding-inline:12px}
- .top-actions{gap:6px}
- .top-actions button{padding:8px 9px;font-size:11px}
- .inspector-head{padding:14px 12px 11px}
- .inspector-body{padding-inline:12px}
-}
-@media(max-width:760px){
- header{height:auto;min-height:58px;padding:9px 10px;display:flex;flex-wrap:wrap;gap:8px}
- .brand{flex:1 1 100%;min-width:0}
- .brandname{font-size:14px;white-space:normal}
- .top-actions{width:100%;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .top-actions button{min-width:0;width:100%;padding:9px 5px;font-size:11px;white-space:normal;overflow-wrap:anywhere}
- .workspace{height:auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(390px,58vh) auto}
- .rail{grid-row:auto;grid-column:1;flex-direction:row;justify-content:flex-start;align-items:center;gap:7px;padding:8px 10px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:thin}
- .rail button{flex:0 0 42px;width:42px;height:42px}
- .rail .rail-label{display:none}
- .rail-sep{flex:0 0 1px;width:1px;height:28px;margin:0 2px}
- .center{grid-row:2;grid-column:1;min-height:390px}
- .inspector{grid-row:3;grid-column:1;min-height:0;border-left:0;border-top:1px solid var(--line)}
- .inspector-head{padding:14px 14px 11px}
- .tabs{padding:8px 10px}
- .tabs button{padding:9px 4px;font-size:10px}
- .inspector-body{padding:0 14px 20px;overflow:visible}
- .stage-wrap{padding:10px;min-height:0}
- .stage-frame{max-width:100%;max-height:100%}
- .stage-frame canvas{max-height:48vh}
- .canvas-toolbar{height:auto;min-height:50px;padding:7px 9px;gap:6px}
- .canvas-toolbar button{padding:8px 9px;font-size:11px}
- .toolbar-label{flex:0 0 auto}
- .bottom-bar{height:auto;min-height:44px;padding:9px 10px;gap:7px 12px}
- .bottom-spacer{display:none}
- .stage-hud{left:9px;top:9px;flex-wrap:wrap}
- .stage-help{display:none}
-}
-@media(max-width:390px){
- .top-actions button{font-size:10px;padding:8px 3px}
- .logo{width:32px;height:32px}
- .brandname{font-size:12px}
- .canvas-toolbar button{font-size:10px;padding:7px}
- .tabs button{font-size:9px}
- .pair{gap:6px}
+#qr{background:#fff;border-radius:10px;padding:8px;width:150px;height:150px;margin:8px auto 0;display:block}
+.toast{position:fixed;right:16px;bottom:16px;max-width:min(420px,90vw);background:#121d30f5;border:1px solid #3a4d68;border-radius:14px;padding:12px 14px;z-index:50;box-shadow:var(--shadow);font-size:13px;line-height:1.45;display:none}
+.toast.erro{border-color:#fb7185}.toast.ok{border-color:#43d9a2}
+@media(max-width:1100px){.workspace{grid-template-columns:62px minmax(0,1fr) 290px}}
+@media(max-width:820px){
+ header{padding:8px 10px;gap:8px;flex-wrap:wrap}.brand{flex:1 1 100%}.brandmeta{display:none}.estado-salvo{display:none}
+ .top-actions{width:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.top-actions button{width:100%;font-size:12px;padding:9px 5px}.conexoes{grid-column:1/-1;justify-content:center}
+ .workspace{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(360px,60vh) auto}
+ .rail{flex-direction:row;flex-wrap:wrap;justify-content:center;border-right:0;border-bottom:1px solid var(--line);padding:6px}
+ .rail .rl,.rail-sep{display:none}.rail button{width:44px;height:42px}
+ .toolbar{flex-wrap:wrap}.stage-wrap{padding:8px}.inspector{border-left:0;border-top:1px solid var(--line)}.body{overflow:visible}.ajuda{display:none}
 }
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">P</div><div><div class="brandname">RMD Projection Studio</div><div class="brandmeta">PROJECTION MAPPING WORKSPACE</div></div></div>
- <div class="save-indicator" id="saveState">● Projeto local</div>
- <div class="top-actions"><button id="openProject">Abrir projeto</button><button id="saveProject">Salvar</button><button id="openEnvironment">▧ Prévia no ambiente</button><button class="primary" id="openOutput">▣ Abrir saída</button></div>
+ <div class="brand"><div class="logo">P</div><div style="min-width:0"><div class="brandname">RMD Projection Studio</div><div class="brandmeta" id="nomeProjetoTopo">PROJECTION MAPPING WORKSPACE</div></div></div>
+ <div class="estado-salvo" id="estadoSalvo">● Carregando…</div>
+ <div class="top-actions">
+  <button id="bProjetos">☰ Projetos</button>
+  <button id="bAmbiente">▧ Prévia no ambiente</button>
+  <button id="bPretaTopo" title="Tela preta (B)">■ Tela preta</button>
+  <button class="primary" id="bSaida">▣ Abrir saída</button>
+  <div class="conexoes"><span class="pill" id="pSaida">Projetor: fechado</span><span class="pill hidden" id="pCelular">Celular: —</span></div>
+ </div>
 </header>
 <div class="workspace">
  <nav class="rail" aria-label="Ferramentas">
-  <button class="active" data-tool="select" title="Selecionar (V)">↖</button><div class="rail-label">MOVER</div>
-  <button data-tool="rect" title="Retângulo (R)">▱</button><div class="rail-label">RETÂNGULO</div>
-  <button data-tool="poly" title="Polígono (P)">⬡</button><div class="rail-label">POLÍGONO</div>
+  <button data-ferr="mover" class="active" title="Mover superfície (V)">✥</button><div class="rl">MOVER</div>
+  <button data-ferr="cantos" title="Cantos / perspectiva (C)">⌗</button><div class="rl">CANTOS</div>
+  <button data-ferr="malha" title="Malha de deformação (M)">▦</button><div class="rl">MALHA</div>
+  <button data-ferr="retangulo" title="Máscara retangular (R)">▱</button><div class="rl">RECORTE</div>
+  <button data-ferr="poligono" title="Máscara poligonal (P)">⬡</button><div class="rl">POLÍGONO</div>
   <div class="rail-sep"></div>
-  <button id="undo" title="Desfazer (Ctrl+Z)" disabled>↶</button><div class="rail-label">DESFAZER</div>
-  <button id="redo" title="Refazer (Ctrl+Y)" disabled>↷</button><div class="rail-label">REFAZER</div>
+  <button id="bDesfazer" title="Desfazer (Ctrl+Z)" disabled>↶</button><div class="rl">DESFAZER</div>
+  <button id="bRefazer" title="Refazer (Ctrl+Y)" disabled>↷</button><div class="rl">REFAZER</div>
   <div class="rail-sep"></div>
-  <button id="gridToggle" class="active" title="Grade">▦</button><div class="rail-label">GRADE</div>
-  <button id="testPattern" title="Padrão de teste">◫</button><div class="rail-label">TESTE</div>
+  <button id="bGrade" class="active" title="Grade do editor">#</button><div class="rl">GRADE</div>
+  <button id="bTeste" title="Grade de calibração no projetor">◫</button><div class="rl">TESTE</div>
  </nav>
  <section class="center">
-  <div class="canvas-toolbar">
-   <label class="toolbar-label">CENA</label>
-   <button type="button" class="primary" id="addMedia">＋ Adicionar mídia</button><input id="mediaFile" type="file" accept="image/*,video/*">
-   <span class="toolbar-divider"></span>
-   <button id="finishPolygon" disabled>Concluir forma</button><button id="clearMask" disabled>Limpar máscara</button>
-   <span class="toolbar-divider"></span><button id="fitView">Ajustar à tela</button><button id="fullscreenEditor">⛶ Tela cheia</button>
+  <div class="toolbar">
+   <span class="tl">CENA</span>
+   <button type="button" class="primary" id="bAddMidia">＋ Adicionar mídia</button>
+   <button id="bNovaSup">＋ Superfície</button>
+   <span class="div"></span>
+   <button id="bConcluir" disabled>✓ Concluir forma</button><button id="bLimparMasc" disabled>Limpar recorte</button>
+   <span class="div"></span>
+   <button id="bTocar" disabled>▶ Reproduzir</button>
+   <span class="div"></span>
+   <button id="bAjustarVista">Ajustar à tela</button><button id="bTelaCheia">⛶ Tela cheia</button>
   </div>
-  <div class="stage-wrap" id="stageWrap">
-   <div class="empty" id="emptyState"><div class="empty-icon">✦</div><h2>Seu espaço de projeção está pronto</h2><p>Adicione uma imagem ou vídeo para começar a mapear sua superfície. Desenhe formas, ajuste os pontos e envie o resultado para a janela do projetor.</p><button type="button" class="primary" id="chooseMedia">＋ Escolher imagem ou vídeo</button><div class="drop-hint">Ou arraste um arquivo para esta área</div></div>
-   <div class="stage-frame hidden" id="stageFrame"><canvas id="editCanvas" width="1280" height="720"></canvas></div>
-   <div class="stage-hud"><span class="hud-pill" id="resolutionHud">1280 × 720</span><span class="hud-pill" id="modeHud">MODO EDIÇÃO</span></div>
-   <div class="stage-help" id="stageHelp">Arraste os pontos para ajustar • V selecionar • R retângulo • P polígono</div>
+  <div class="stage-wrap" id="palco">
+   <div class="stage" id="stage"><canvas id="gl"></canvas><canvas id="over"></canvas></div>
+   <div class="empty" id="vazio"><div><div style="font-size:36px">✦</div><h2>Seu espaço de projeção está pronto</h2>
+    <div>Adicione uma imagem ou vídeo. Depois arraste os cantos até a superfície real e envie para o projetor.</div>
+    <button type="button" class="primary mt" id="bEscolher">＋ Escolher imagem ou vídeo</button>
+    <div class="sub">Ou arraste arquivos para esta área · JPG, PNG, WEBP, SVG, MP4, WebM</div></div></div>
+   <div class="hud"><span id="hudRes">1920 × 1080</span><span id="hudModo">MOVER</span><span id="hudPreta" class="preta hidden">PROJETOR EM TELA PRETA</span><span id="hudPadrao" class="hidden"></span></div>
+   <div class="ajuda" id="ajuda">Toque numa superfície para selecionar e arraste para mover.</div>
   </div>
-  <div class="bottom-bar"><span><i class="status-dot"></i><strong id="statusText">Pronto para começar</strong></span><span id="mediaInfo">Nenhuma mídia carregada</span><span class="bottom-spacer"></span><span id="pointInfo">0 pontos</span><span>RMD STUDIO 2.0</span></div>
+  <div class="bottom"><span><i class="dot" id="dot"></i><strong id="status">Pronto</strong></span><span id="infoSup"></span><span style="flex:1"></span><span id="infoPontos"></span><span>STUDIO 3.0</span></div>
  </section>
  <aside class="inspector">
-  <div class="inspector-head"><h2>Painel de propriedades</h2><p>Ajustes da mídia e da superfície selecionada</p></div>
-  <div class="tabs"><button class="active" data-tab="surface">Superfície</button><button data-tab="media">Mídia</button><button data-tab="project">Projeto</button></div>
-  <div class="inspector-body" id="tab-surface">
-   <div class="group"><div class="group-title">SUPERFÍCIE ATUAL <span>01</span></div><div class="media-card"><div class="media-thumb">⬡</div><div class="media-name"><strong id="surfaceName">Superfície principal</strong><span id="surfaceType">Máscara poligonal</span></div></div>
-    <div class="field"><label>Opacidade <output id="opacityValue">100%</output></label><input id="opacity" type="range" min="0" max="100" value="100"></div>
-    <div class="field"><label>Suavização da borda <output id="featherValue">0 px</output></label><input id="feather" type="range" min="0" max="40" value="0"></div>
-    <div class="pair"><button id="invertMask">Inverter máscara</button><button id="resetMask">Restaurar forma</button></div>
+  <div class="tabs"><button class="active" data-aba="sup">Superfícies</button><button data-aba="midia">Mídia</button><button data-aba="proj">Projeto</button></div>
+
+  <div class="body" id="aba-sup">
+   <div class="group"><div class="gt">SUPERFÍCIES <span><button id="bDupSup" title="Duplicar" style="min-height:28px;padding:3px 8px">⧉</button> <button id="bSobeSup" title="Trazer para frente" style="min-height:28px;padding:3px 8px">▲</button> <button id="bDesceSup" title="Mandar para trás" style="min-height:28px;padding:3px 8px">▼</button> <button id="bApagaSup" class="danger" title="Excluir" style="min-height:28px;padding:3px 8px">🗑</button></span></div>
+    <div class="lista" id="listaSup"></div>
    </div>
-   <div class="group"><div class="group-title">GEOMETRIA</div><div class="pair"><div class="field"><label>Largura</label><input id="stageWidth" type="number" min="320" max="3840" value="1280"></div><div class="field"><label>Altura</label><input id="stageHeight" type="number" min="180" max="2160" value="720"></div></div><p class="subtext">Defina a proporção da área de trabalho. A imagem será ajustada sem perder a proporção.</p></div>
-   <div class="group"><div class="group-title">ALINHAMENTO</div><div class="pair"><button id="centerMask">Centralizar forma</button><button id="fitMask">Preencher tela</button></div><p class="subtext">Use os pontos de controle na área central para alinhar a projeção ao objeto real.</p></div>
+   <div id="propsSup">
+    <div class="group"><div class="gt">SUPERFÍCIE SELECIONADA</div>
+     <div class="field"><label>Nome</label><input type="text" id="supNome" maxlength="40"></div>
+     <div class="field"><label>Conteúdo</label><select id="supConteudo"></select></div>
+     <div class="field" id="campoSaida"><label>Projetor</label><select id="supSaida"></select></div>
+     <div class="field"><label>Opacidade <output id="oOpac">100%</output></label><input id="supOpac" type="range" min="0" max="100" value="100"></div>
+     <div class="field"><label>Brilho <output id="oBrilho">100%</output></label><input id="supBrilho" type="range" min="20" max="200" value="100"></div>
+    </div>
+    <div class="group"><div class="gt">PERSPECTIVA E MALHA</div>
+     <div class="pair"><button id="bPreencher">Preencher projetor</button><button id="bCentralizar">Centralizar</button></div>
+     <button class="full mt" id="bRetoCantos">Endireitar (retângulo)</button>
+     <div class="pair mt"><div class="field" style="margin:0"><label>Colunas da malha</label><input type="number" id="malhaCol" min="1" max="12" value="3"></div><div class="field" style="margin:0"><label>Linhas da malha</label><input type="number" id="malhaLin" min="1" max="12" value="3"></div></div>
+     <button class="full mt" id="bZerarMalha">Restaurar malha</button>
+     <p class="sub">Cantos: arraste os 4 pontos para acompanhar a superfície real. Malha: deforme partes da imagem para objetos curvos. Setas do teclado movem o ponto escolhido (Shift = 10 px).</p>
+    </div>
+    <div class="group"><div class="gt">RECORTE (MÁSCARA)</div>
+     <div class="pair"><button id="bInverter">Inverter recorte</button><button id="bLimparMasc2">Limpar recorte</button></div>
+     <div class="field"><label>Suavização da borda do recorte <output id="oSuave">0</output></label><input id="mascSuave" type="range" min="0" max="80" value="0"></div>
+    </div>
+    <div class="group"><div class="gt">MISTURA DE BORDAS (VÁRIOS PROJETORES)</div>
+     <div class="pair"><div class="field"><label>Esquerda <output id="oBe">0%</output></label><input id="borE" type="range" min="0" max="50" value="0"></div><div class="field"><label>Direita <output id="oBd">0%</output></label><input id="borD" type="range" min="0" max="50" value="0"></div></div>
+     <div class="pair"><div class="field"><label>Cima <output id="oBc">0%</output></label><input id="borC" type="range" min="0" max="50" value="0"></div><div class="field"><label>Baixo <output id="oBb">0%</output></label><input id="borB" type="range" min="0" max="50" value="0"></div></div>
+     <div class="field"><label>Curva da mistura (gama) <output id="oGama">1.8</output></label><input id="borGama" type="range" min="10" max="30" value="18"></div>
+     <p class="sub">Use quando dois projetores se sobrepõem: cada um escurece suavemente a parte em comum, para não aparecer a emenda.</p>
+    </div>
+   </div>
   </div>
-  <div class="inspector-body hidden" id="tab-media">
-   <div class="group"><div class="group-title">ARQUIVO CARREGADO</div><div class="media-card"><div class="media-thumb" id="mediaIcon">▧</div><div class="media-name"><strong id="mediaName">Nenhum arquivo</strong><span id="mediaType">Imagem ou vídeo</span></div></div><div class="field"><label>Escala da mídia <output id="scaleValue">100%</output></label><input id="mediaScale" type="range" min="50" max="200" value="100"></div><div class="field"><label>Enquadramento</label><select id="mediaFit"><option value="contain">Conter (imagem inteira)</option><option value="cover">Preencher (cortar bordas)</option><option value="stretch">Esticar</option></select></div><button class="full" id="replaceMedia">Trocar arquivo</button></div>
-   <div class="group"><div class="group-title">REPRODUÇÃO</div><div class="pair"><button id="playPause" disabled>▶ Reproduzir</button><button id="restartVideo" disabled>↺ Reiniciar</button></div><div class="field"><label>Volume <output id="volumeValue">0%</output></label><input id="volume" type="range" min="0" max="100" value="0"></div><p class="subtext">O vídeo será reproduzido também na janela de saída. O áudio inicia silenciado por padrão.</p></div>
+
+  <div class="body hidden" id="aba-midia">
+   <div class="group"><div class="gt">BIBLIOTECA <button class="primary" id="bAddMidia2" style="min-height:30px;padding:5px 10px">＋ Adicionar</button></div>
+    <div class="lista" id="listaMidia"></div>
+    <p class="sub">Os arquivos ficam guardados neste aparelho (não vão para a internet) e voltam quando você abre o projeto de novo.</p>
+   </div>
+   <div class="group" id="grpAjusteMidia"><div class="gt">MÍDIA NA SUPERFÍCIE</div>
+    <div class="field"><label>Enquadramento</label><select id="midAjuste"><option value="contain">Conter (imagem inteira)</option><option value="cover">Preencher (corta as bordas)</option><option value="stretch">Esticar</option></select></div>
+    <div class="field"><label>Escala <output id="oEscala">100%</output></label><input id="midEscala" type="range" min="20" max="300" value="100"></div>
+    <div class="pair"><div class="field"><label>Mover → <output id="oDesX">0</output></label><input id="midDesX" type="range" min="-100" max="100" value="0"></div><div class="field"><label>Mover ↓ <output id="oDesY">0</output></label><input id="midDesY" type="range" min="-100" max="100" value="0"></div></div>
+    <button class="full" id="bZerarAjuste">Restaurar enquadramento</button>
+   </div>
+   <div class="group" id="grpVideo"><div class="gt">REPRODUÇÃO</div>
+    <div class="pair"><button id="bTocar2">▶ Reproduzir</button><button id="bReiniciar">↺ Do início</button></div>
+    <div class="field"><label>Volume no projetor <output id="oVol">0%</output></label><input id="vidVol" type="range" min="0" max="100" value="0"></div>
+    <label class="sub" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="vidLaco" checked> Repetir o vídeo</label>
+    <p class="sub">No editor o vídeo fica sem som; o som sai na janela do projetor.</p>
+   </div>
   </div>
-  <div class="inspector-body hidden" id="tab-project">
-   <div class="group"><div class="group-title">ARQUIVO DO PROJETO</div><button class="primary full" id="saveProject2">⇩ Exportar projeto</button><button class="full" id="openProject2" style="margin-top:8px">⇧ Importar projeto</button><p class="subtext">O arquivo guarda a geometria e as configurações. A mídia original deve ser selecionada novamente ao abrir em outro aparelho.</p></div>
-   <div class="group"><div class="group-title">PADRÕES DE CALIBRAÇÃO</div><button class="full" id="testGrid">Grade de calibração</button><button class="full" id="testColor" style="margin-top:8px">Barras de cores</button><button class="full" id="testBlack" style="margin-top:8px">Tela preta</button></div>
-   <div class="group"><div class="group-title">ATALHOS</div><p class="subtext">V — Selecionar<br>R — Retângulo<br>P — Polígono<br>Ctrl+Z — Desfazer<br>Ctrl+Y — Refazer<br>Ctrl+S — Salvar projeto<br>F — Abrir/fechar saída<br>Esc — Sair da tela cheia</p></div>
+
+  <div class="body hidden" id="aba-proj">
+   <div class="group"><div class="gt">PROJETO ATUAL</div>
+    <div class="field"><label>Nome do projeto</label><input type="text" id="projNome" maxlength="60"></div>
+    <div class="pair"><div class="field" style="margin:0"><label>Largura</label><input type="number" id="projL" min="320" max="7680"></div><div class="field" style="margin:0"><label>Altura</label><input type="number" id="projA" min="180" max="4320"></div></div>
+    <select id="projPreset" class="mt"><option value="">Resolução do projetor…</option><option>1280x720</option><option>1280x800</option><option>1920x1080</option><option>1920x1200</option><option>1024x768</option><option>3840x2160</option></select>
+    <p class="sub">Use a mesma resolução do projetor para a imagem ficar nítida.</p>
+   </div>
+   <div class="group"><div class="gt">PROJETORES (SAÍDAS) <button id="bAddSaida" style="min-height:28px;padding:3px 9px">＋</button></div><div class="lista" id="listaSaidas"></div>
+    <p class="sub">Cada projetor mostra uma parte da área de trabalho. Para dois projetores lado a lado, aumente a largura do projeto e defina a parte de cada um.</p></div>
+   <div class="group"><div class="gt">CALIBRAÇÃO NO PROJETOR</div>
+    <div class="pair"><button id="pGrade">Grade</button><button id="pBarras">Barras de cores</button></div>
+    <div class="pair mt"><button id="pBranca">Tela branca</button><button id="pPreta">Tela preta</button></div>
+    <div class="pair mt"><button id="pIds">Identificar superfícies</button><button id="pDesliga" class="primary">Mostrar conteúdo</button></div>
+    <p class="sub">Os padrões vão direto para a janela do projetor. A grade mostra os cantos 1-4, o centro e um círculo (se o círculo aparecer oval, a proporção está errada).</p>
+   </div>
+   <div class="group"><div class="gt">MEUS PROJETOS <button id="bNovoProj" style="min-height:28px;padding:3px 9px">＋ Novo</button></div><div class="lista" id="listaProj"></div></div>
+   <div class="group"><div class="gt">ARQUIVOS</div>
+    <button class="full" id="bExportar">⇩ Exportar configuração (.rmdproj.json)</button>
+    <button class="full mt" id="bExportarTudo">⇩ Exportar com as mídias (pacote)</button>
+    <button class="full mt" id="bImportar">⇧ Importar projeto ou pacote</button>
+    <p class="sub">O pacote leva as imagens e vídeos junto, para abrir o projeto em outro computador.</p>
+   </div>
+   <div class="group" id="grpCelular"><div class="gt">CONTROLE PELO CELULAR</div><div id="celInfo" class="vazio"></div><canvas id="qr" class="hidden"></canvas></div>
+   <div class="group"><div class="gt">APLICATIVO</div><button class="full" id="bInstalar">⤓ Instalar o RMD Projection Studio</button><p class="sub" id="instInfo">Fica com ícone próprio e abre como aplicativo.</p></div>
   </div>
  </aside>
 </div>
-<input id="projectFile" type="file" accept=".json,.rmdproj,application/json">
-<video id="sourceVideo" playsinline loop hidden></video>
-<script>
-(()=>{
-const $=id=>document.getElementById(id), c=$('editCanvas'),ctx=c.getContext('2d');
-let media=null,mediaBlob=null,mediaURL='',mediaType='',mediaName='',environmentWindow=null,points=[],draft=[],tool='select',drag=-1,drawing=false,start=null,opacity=1,feather=0,grid=true,history=[],future=[],testMode='',inverted=false,scale=1,fitMode='contain',volume=0,outputWindow=null,channel=null,installPrompt=null,dirty=false;
-const full=()=>[{x:0,y:0},{x:c.width,y:0},{x:c.width,y:c.height},{x:0,y:c.height}];
-function status(s){$('statusText').textContent=s}
-function markDirty(){dirty=true;$('saveState').textContent='● Alterações não salvas';syncOutput()}
-function snapshot(){history.push(JSON.stringify(points));if(history.length>60)history.shift();future=[];updateHistory()}
-function updateHistory(){$('undo').disabled=!history.length;$('redo').disabled=!future.length}
-function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('stageHelp').textContent=t==='poly'?'Toque ou clique para adicionar pontos; depois selecione Concluir forma.':t==='rect'?'Arraste na tela para desenhar um retângulo.':'Arraste os pontos para ajustar a superfície.';status(t==='poly'?'Desenhando polígono':t==='rect'?'Desenhando retângulo':'Ferramenta de seleção ativa')}
-function setCanvasSize(w,h){let ratio=Math.min(3840/Math.max(1,w),2160/Math.max(1,h),1);w=Math.max(320,Math.round(w*ratio));h=Math.max(180,Math.round(h*ratio));let oldW=c.width,oldH=c.height;c.width=w;c.height=h;if(points.length&&oldW&&oldH)points=points.map(p=>({x:p.x*w/oldW,y:p.y*h/oldH}));$('stageWidth').value=w;$('stageHeight').value=h;$('resolutionHud').textContent=w+' × '+h;render()}
-function fitMedia(){if(!media)return;let w=media.videoWidth||media.naturalWidth||1280,h=media.videoHeight||media.naturalHeight||720;let ratio=Math.min(1280/w,720/h,1);setCanvasSize(w*ratio,h*ratio);points=full();draft=[];$('emptyState').classList.add('hidden');$('stageFrame').classList.remove('hidden');$('mediaInfo').textContent=mediaName;$('mediaName').textContent=mediaName;$('mediaType').textContent=mediaType==='video'?'Vídeo carregado':'Imagem carregada';$('mediaIcon').textContent=mediaType==='video'?'▶':'▧';$('playPause').disabled=mediaType!=='video';$('restartVideo').disabled=mediaType!=='video';status('Mídia carregada com sucesso');markDirty();render()}
-function drawSource(context,canvas){if(testMode==='black'){context.fillStyle='#000';context.fillRect(0,0,canvas.width,canvas.height);return}if(testMode==='bars'||testMode==='grid'){context.fillStyle='#080b12';context.fillRect(0,0,canvas.width,canvas.height);if(testMode==='bars'){['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#00f','#111'].forEach((col,i)=>{context.fillStyle=col;context.fillRect(i*canvas.width/8,0,canvas.width/8,canvas.height*.72)});context.fillStyle='#fff';context.font='bold 24px sans-serif';context.fillText('RMD • TESTE DE PROJEÇÃO',24,canvas.height*.84)}else{context.strokeStyle='#ffffff77';context.lineWidth=1;for(let x=0;x<canvas.width;x+=40){context.beginPath();context.moveTo(x,0);context.lineTo(x,canvas.height);context.stroke()}for(let y=0;y<canvas.height;y+=40){context.beginPath();context.moveTo(0,y);context.lineTo(canvas.width,y);context.stroke()}context.strokeStyle='#22d3ee';context.lineWidth=3;context.strokeRect(3,3,canvas.width-6,canvas.height-6);context.fillStyle='#fff';context.font='bold 22px sans-serif';context.fillText(canvas.width+' × '+canvas.height,24,44)}return}
-if(!media)return;let mw=media.videoWidth||media.naturalWidth||canvas.width,mh=media.videoHeight||media.naturalHeight||canvas.height;let sx=canvas.width/mw,sy=canvas.height/mh;if(fitMode==='contain'){sx=sy=Math.min(sx,sy)}else if(fitMode==='cover'){sx=sy=Math.max(sx,sy)}sx*=scale;sy*=scale;let dw=mw*sx,dh=mh*sy,dx=(canvas.width-dw)/2,dy=(canvas.height-dh)/2;context.save();context.globalAlpha=opacity;context.drawImage(media,dx,dy,dw,dh);context.restore()}
-function pathFor(context,canvas,pts=points){if(pts.length<3)return;context.beginPath();pts.forEach((p,i)=>i?context.lineTo(p.x*canvas.width/c.width,p.y*canvas.height/c.height):context.moveTo(p.x*canvas.width/c.width,p.y*canvas.height/c.height));context.closePath()}
-function render(){ctx.clearRect(0,0,c.width,c.height);drawSource(ctx,c);if(grid){ctx.save();ctx.strokeStyle='#ffffff16';ctx.lineWidth=1;for(let x=0;x<c.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke()}for(let y=0;y<c.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke()}ctx.restore()}
-if(points.length>=3){ctx.save();ctx.beginPath();ctx.rect(0,0,c.width,c.height);pathFor(ctx,c);ctx.fillStyle=inverted?'#fb718522':'#02071199';ctx.fill('evenodd');ctx.restore();ctx.save();pathFor(ctx,c);ctx.fillStyle=inverted?'#fb718522':'#22d3ee20';ctx.fill();ctx.strokeStyle=inverted?'#fb7185':'#38d8ee';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
-draft.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='#fbbf24';ctx.fill()});if(draft.length>1){ctx.beginPath();draft.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#fbbf24';ctx.setLineDash([6,5]);ctx.stroke();ctx.setLineDash([])}
-points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,7,0,Math.PI*2);ctx.fillStyle='#08111e';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#8be9f4';ctx.stroke();ctx.fillStyle='#dffaff';ctx.font='10px sans-serif';ctx.fillText(String(i+1),p.x+10,p.y-9)});
-$('pointInfo').textContent=points.length+' pontos';$('clearMask').disabled=!points.length;$('finishPolygon').disabled=draft.length<3;$('surfaceType').textContent=points.length+' pontos • '+(inverted?'máscara invertida':'máscara normal');syncOutput()}
-function getPayload(){return{type:mediaType,blob:mediaBlob,name:mediaName,points,sourceWidth:c.width,sourceHeight:c.height,opacity,feather,scale,fitMode,volume,testMode,inverted,playing:mediaType==='video'&&!media?.paused,currentTime:mediaType==='video'?media?.currentTime:0}}
-function syncOutput(){if(!channel)return;try{channel.postMessage({kind:'state',state:getPayload()})}catch(e){status('Não foi possível sincronizar a saída: '+e.message)}}
-function openMedia(file){if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){status('Formato não suportado. Use imagem, MP4 ou WebM.');return}if(mediaURL)URL.revokeObjectURL(mediaURL);mediaBlob=file;mediaName=file.name;mediaURL=URL.createObjectURL(file);testMode='';mediaType=file.type.startsWith('video/')?'video':'image';if(mediaType==='video'){media=$('sourceVideo');media.pause();media.src=mediaURL;media.volume=volume/100;media.onloadeddata=fitMedia;media.addEventListener('timeupdate',()=>{if(channel)syncOutput()});media.onerror=()=>status('Não foi possível abrir este vídeo. Tente MP4 ou WebM.')}else{media=new Image();media.onload=fitMedia;media.onerror=()=>status('Não foi possível abrir esta imagem.');media.src=mediaURL}}
-function pos(e){let r=c.getBoundingClientRect();return{x:Math.max(0,Math.min(c.width,(e.clientX-r.left)*c.width/r.width)),y:Math.max(0,Math.min(c.height,(e.clientY-r.top)*c.height/r.height))}}
-function nearest(p){let n=-1,d=24;points.forEach((q,i)=>{let z=Math.hypot(q.x-p.x,q.y-p.y);if(z<d){d=z;n=i}});return n}
-function finishPolygon(){if(draft.length>=3){snapshot();points=draft.map(p=>({...p}));draft=[];setTool('select');markDirty();render();status('Forma aplicada à superfície')}}
-function undo(){if(!history.length)return;future.push(JSON.stringify(points));points=JSON.parse(history.pop());updateHistory();markDirty();render()}
-function redo(){if(!future.length)return;history.push(JSON.stringify(points));points=JSON.parse(future.pop());updateHistory();markDirty();render()}
-function clearMask(){snapshot();points=[];draft=[];markDirty();render();status('Máscara removida')}
-function resetMask(){snapshot();points=full();inverted=false;markDirty();render();status('Forma restaurada')}
-function ensureChannel(){if(!channel)channel=new BroadcastChannel('rmd-projection-studio');channel.onmessage=e=>{if(e.data?.kind==='ready')syncOutput();if(e.data?.kind==='output-error')status(e.data.message)}}
-function openOutput(){if(!media&&!testMode){status('Adicione uma mídia antes de abrir a saída');return}ensureChannel();outputWindow=window.open('./output.html','RMDProjectionOutput','popup,width=1280,height=720');if(!outputWindow){status('O navegador bloqueou a janela. Permita pop-ups para este site.');return}setTimeout(syncOutput,250);status('Janela de saída aberta. Arraste-a para o projetor e use tela cheia.')}
-function openEnvironment(){if(!media&&!testMode){status('Adicione uma imagem ou vídeo antes de abrir a prévia');return}ensureChannel();environmentWindow=window.open('./environment.html','_blank');if(!environmentWindow){status('O navegador bloqueou a nova aba. Autorize pop-ups para este site e tente novamente.');return}let attempts=0;const retry=()=>{if(!environmentWindow||environmentWindow.closed||attempts++>20)return;syncOutput();setTimeout(retry,500)};setTimeout(retry,250);status('Prévia aberta em nova aba. Se a mídia não aparecer, use “Adicionar mídia” também na própria prévia.')}
-function saveProject(){let data={app:'RMD Projection Studio',version:2,points,opacity,feather,scale,fitMode,volume,canvas:{width:c.width,height:c.height},mediaName,mediaType,inverted};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(mediaName?mediaName.replace(/\.[^.]+$/,''):'projeto-rmd')+'.rmdproj.json';a.click();URL.revokeObjectURL(a.href);dirty=false;$('saveState').textContent='✓ Projeto salvo';status('Configuração exportada');}
-async function loadProject(file){try{let d=JSON.parse(await file.text());if(!d||!Array.isArray(d.points))throw Error('Formato inválido');points=d.points;opacity=d.opacity??1;feather=d.feather??0;scale=d.scale??1;fitMode=d.fitMode??'contain';volume=d.volume??0;inverted=!!d.inverted;setCanvasSize(d.canvas?.width||1280,d.canvas?.height||720);$('opacity').value=Math.round(opacity*100);$('opacityValue').textContent=Math.round(opacity*100)+'%';$('feather').value=feather;$('featherValue').textContent=feather+' px';$('mediaScale').value=Math.round(scale*100);$('scaleValue').textContent=Math.round(scale*100)+'%';$('mediaFit').value=fitMode;$('volume').value=volume;$('volumeValue').textContent=volume+'%';if(!media){$('emptyState').classList.remove('hidden');$('stageFrame').classList.add('hidden');status('Projeto carregado. Selecione a mídia original para visualizar.')}else status('Projeto carregado');render();dirty=false;$('saveState').textContent='✓ Projeto aberto'}catch(e){status('Não foi possível abrir o projeto: '+e.message)}}
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-c.addEventListener('pointerdown',e=>{if(!media&&!testMode)return;c.setPointerCapture(e.pointerId);let p=pos(e);if(tool==='poly'){draft.push(p);render();return}if(tool==='rect'){snapshot();drawing=true;start=p;return}let n=nearest(p);if(n>=0){snapshot();drag=n}else if(points.length<3){snapshot();points.push(p);markDirty();render()}});
-c.addEventListener('pointermove',e=>{if(drag>=0){points[drag]=pos(e);markDirty();render()}else if(drawing&&start){let p=pos(e);points=[{x:start.x,y:start.y},{x:p.x,y:start.y},{x:p.x,y:p.y},{x:start.x,y:p.y}];markDirty();render()}});
-function end(){drag=-1;drawing=false;start=null}c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
-$('addMedia').onclick=()=>$('mediaFile').click();$('chooseMedia').onclick=()=>$('mediaFile').click();$('mediaFile').onchange=e=>{const file=e.target.files?.[0];if(file)openMedia(file);e.target.value=''};$('replaceMedia').onclick=()=>$('mediaFile').click();$('stageWrap').addEventListener('dragover',e=>{e.preventDefault();$('stageWrap').style.outline='2px solid #38d8ee'});$('stageWrap').addEventListener('dragleave',()=>$('stageWrap').style.outline='');$('stageWrap').addEventListener('drop',e=>{e.preventDefault();$('stageWrap').style.outline='';openMedia(e.dataTransfer.files[0])});
-$('finishPolygon').onclick=finishPolygon;$('clearMask').onclick=clearMask;$('resetMask').onclick=resetMask;$('undo').onclick=undo;$('redo').onclick=redo;
-$('gridToggle').onclick=()=>{grid=!grid;$('gridToggle').classList.toggle('active',grid);render()};$('testPattern').onclick=()=>{testMode='grid';media=null;mediaBlob=null;mediaType='';mediaName='Padrão de calibração';$('emptyState').classList.add('hidden');$('stageFrame').classList.remove('hidden');if(!points.length)points=full();render();status('Padrão de calibração ativo')};
-$('opacity').oninput=e=>{opacity=Number(e.target.value)/100;$('opacityValue').textContent=e.target.value+'%';markDirty();render()};$('feather').oninput=e=>{feather=Number(e.target.value);$('featherValue').textContent=feather+' px';markDirty()};
-$('invertMask').onclick=()=>{inverted=!inverted;markDirty();render()};$('centerMask').onclick=()=>{if(!points.length)return;snapshot();let minX=Math.min(...points.map(p=>p.x)),maxX=Math.max(...points.map(p=>p.x)),minY=Math.min(...points.map(p=>p.y)),maxY=Math.max(...points.map(p=>p.y)),dx=c.width/2-(minX+maxX)/2,dy=c.height/2-(minY+maxY)/2;points=points.map(p=>({x:p.x+dx,y:p.y+dy}));markDirty();render()};$('fitMask').onclick=resetMask;
-$('stageWidth').onchange=()=>setCanvasSize(Number($('stageWidth').value)||1280,Number($('stageHeight').value)||720);$('stageHeight').onchange=()=>setCanvasSize(Number($('stageWidth').value)||1280,Number($('stageHeight').value)||720);
-$('mediaScale').oninput=e=>{scale=Number(e.target.value)/100;$('scaleValue').textContent=e.target.value+'%';markDirty();render()};$('mediaFit').onchange=e=>{fitMode=e.target.value;markDirty();render()};
-$('volume').oninput=e=>{volume=Number(e.target.value);$('volumeValue').textContent=volume+'%';if(mediaType==='video')media.volume=volume/100;markDirty();syncOutput()};
-$('playPause').onclick=()=>{if(!media||mediaType!=='video')return;if(media.paused){media.play();$('playPause').textContent='Ⅱ Pausar'}else{media.pause();$('playPause').textContent='▶ Reproduzir'}syncOutput()};$('restartVideo').onclick=()=>{if(mediaType==='video'){media.currentTime=0;media.play();$('playPause').textContent='Ⅱ Pausar';syncOutput()}};
-$('openOutput').onclick=openOutput;$('openEnvironment').onclick=openEnvironment;$('saveProject').onclick=saveProject;$('saveProject2').onclick=saveProject;$('openProject').onclick=()=>$('projectFile').click();$('openProject2').onclick=()=>$('projectFile').click();$('projectFile').onchange=e=>{if(e.target.files[0])loadProject(e.target.files[0]);e.target.value=''};
-$('fullscreenEditor').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};$('fitView').onclick=()=>{c.style.width='100%';c.style.height='100%';status('Visualização ajustada')};
-$('testGrid').onclick=()=>{testMode='grid';media=null;mediaBlob=null;$('emptyState').classList.add('hidden');$('stageFrame').classList.remove('hidden');if(!points.length)points=full();render();status('Grade de calibração ativa')};$('testColor').onclick=()=>{testMode='bars';media=null;mediaBlob=null;$('emptyState').classList.add('hidden');$('stageFrame').classList.remove('hidden');if(!points.length)points=full();render();status('Barras de cores ativas')};$('testBlack').onclick=()=>{testMode='black';media=null;mediaBlob=null;$('emptyState').classList.add('hidden');$('stageFrame').classList.remove('hidden');render();status('Tela preta ativa')};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['surface','media','project'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab))});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();return}if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen();if(e.key.toLowerCase()==='v')setTool('select');if(e.key.toLowerCase()==='r')setTool('rect');if(e.key.toLowerCase()==='p')setTool('poly');if(e.key.toLowerCase()==='f')openOutput();if(e.key===' '&&mediaType==='video'){e.preventDefault();$('playPause').click()}});
-window.addEventListener('beforeunload',()=>{if(channel)channel.close();if(mediaURL)URL.revokeObjectURL(mediaURL)});
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=5',{updateViaCache:'none'}).then(reg=>reg.update()).catch(()=>{}));
-})();
-</script>
+<input id="arqMidia" type="file" accept="image/*,video/*,.svg,.mp4,.webm,.m4v,.mov" multiple>
+<input id="arqProjeto" type="file" accept=".json,.rmdproj,.rmdpack,application/json">
+<div class="toast" id="toast"></div>
+<script src="./engine.js?v=3.0.0"></script>
+<script src="./qrcode.js"></script>
+<script src="./editor.js?v=3.0.0"></script>
 </body></html>
