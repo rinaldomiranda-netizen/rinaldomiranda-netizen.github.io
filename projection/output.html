@@ -1,17 +1,105 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000"><title>RMD • Saída do projetor</title>
-<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#dcecff;font:13px system-ui,sans-serif}#screen{width:100%;height:100%;display:grid;place-items:center;background:#000}canvas{display:block;width:100vw;height:100vh;object-fit:contain}#tools{position:fixed;top:14px;right:14px;display:flex;gap:8px;opacity:.18;transition:opacity .2s}#tools:hover{opacity:1}button{background:#101a2b;color:#e8f3ff;border:1px solid #42536d;border-radius:9px;padding:9px 12px;font-weight:700}#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:#8ea4c1}#wait strong{display:block;color:#e7f2ff;font-size:20px;margin-bottom:8px}</style></head>
-<body><div id="screen"><canvas id="out"></canvas></div><div id="wait"><div><strong>RMD Projection Studio</strong>Aguardando sinal do editor…<br><small>Deixe esta janela no monitor do projetor.</small></div></div><div id="tools"><button id="full">⛶ Tela cheia</button><button id="black">Tela preta</button></div>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000">
+<title>RMD • Saída do projetor</title><link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#dcecff;font:13px system-ui,sans-serif;cursor:default}
+body.oculto{cursor:none}
+#tela{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block}#ids{position:absolute;pointer-events:none}
+#ferr{position:fixed;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;opacity:0;transition:opacity .25s;z-index:5}
+body:not(.oculto) #ferr{opacity:.95}
+button{background:#101a2bee;color:#e8f3ff;border:1px solid #42536d;border-radius:10px;padding:10px 13px;font-weight:700;font:600 13px system-ui;cursor:pointer}
+button:hover{border-color:#38d8ee}
+#espera{position:fixed;inset:0;display:grid;place-items:center;text-align:center;color:#8ea4c1;padding:20px}
+#espera strong{display:block;color:#e7f2ff;font-size:22px;margin-bottom:8px}
+#aviso{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#111c2ee6;border:1px solid #3a4d68;border-radius:30px;padding:9px 16px;color:#cfe3fb;display:none;z-index:6}
+</style></head>
+<body>
+<div id="tela"><canvas id="saida"></canvas><canvas id="ids"></canvas></div>
+<div id="espera"><div><strong>RMD Projection Studio</strong><span id="msgEspera">Aguardando o editor…</span><br><small>Arraste esta janela para o projetor e toque em Tela cheia.</small></div></div>
+<div id="ferr"><span id="nomeSaida" style="align-self:center;color:#8fa1bb;padding:0 6px"></span><button id="bFull">⛶ Tela cheia</button><button id="bPreta">Tela preta</button><button id="bIds">Identificar</button><button id="bSom">🔈 Ativar som</button></div>
+<div id="aviso"></div>
+<script src="./engine.js?v=3.0.0"></script>
 <script>
-(()=>{
-const canvas=document.getElementById('out'),ctx=canvas.getContext('2d'),wait=document.getElementById('wait');let state=null,media=null,mediaUrl='',mediaKey='',black=false,channel=new BroadcastChannel('rmd-projection-studio'),maskCanvas=document.createElement('canvas'),maskCtx=maskCanvas.getContext('2d');
-function resize(){let d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(innerWidth*d));canvas.height=Math.max(1,Math.round(innerHeight*d));maskCanvas.width=canvas.width;maskCanvas.height=canvas.height}addEventListener('resize',resize);resize();
-function receive(s){state=s||{};wait.style.display='none';let b=state.blob,key=b?[state.name,b.size,b.type].join('|'):'none';if(key!==mediaKey){mediaKey=key;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl='';media=null;if(b){mediaUrl=URL.createObjectURL(b);if(state.type==='video'){media=document.createElement('video');media.src=mediaUrl;media.loop=true;media.muted=false;media.volume=(state.volume||0)/100;media.playsInline=true;media.addEventListener('loadeddata',()=>media.play().catch(()=>{}),{once:true})}else{media=new Image();media.src=mediaUrl}}}}
-channel.onmessage=e=>{if(e.data?.kind==='state')receive(e.data.state)};
-channel.postMessage({kind:'ready'});
-function drawSource(){if(!state)return;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);if(black||state.testMode==='black')return;let w=state.sourceWidth||1280,h=state.sourceHeight||720,scale=Math.min(canvas.width/w,canvas.height/h),ox=(canvas.width-w*scale)/2,oy=(canvas.height-h*scale)/2;ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);if(state.testMode==='grid'){ctx.strokeStyle='#ffffff88';ctx.lineWidth=1;for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}ctx.strokeStyle='#22d3ee';ctx.lineWidth=3;ctx.strokeRect(2,2,w-4,h-4)}else if(state.testMode==='bars'){['#fff','#ff0','#0ff','#0f0','#f0f','#f00','#00f','#111'].forEach((col,i)=>{ctx.fillStyle=col;ctx.fillRect(i*w/8,0,w/8,h*.72)});ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.fillText('RMD • TESTE DE PROJEÇÃO',24,h*.84)}else if(media&&(state.type==='video'?media.readyState>=2:(media.complete&&media.naturalWidth>0))){ctx.globalAlpha=state.opacity??1;let mw=media.videoWidth||media.naturalWidth||w,mh=media.videoHeight||media.naturalHeight||h,sx=w/mw,sy=h/mh;if(state.fitMode==='contain')sx=sy=Math.min(sx,sy);else if(state.fitMode==='cover')sx=sy=Math.max(sx,sy);sx*=state.scale||1;sy*=state.scale||1;let dw=mw*sx,dh=mh*sy;ctx.drawImage(media,(w-dw)/2,(h-dh)/2,dw,dh)}ctx.restore();
-const pts=state.points||[];if(pts.length>=3&&state.testMode!=='black'){let d=Math.min(devicePixelRatio||1,2);maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);maskCtx.save();maskCtx.filter=state.feather>0?'blur('+Math.max(0,state.feather*scale*d/2)+'px)':'none';maskCtx.fillStyle='#fff';maskCtx.beginPath();pts.forEach((p,i)=>{let x=ox+p.x*scale,y=oy+p.y*scale;i?maskCtx.lineTo(x,y):maskCtx.moveTo(x,y)});maskCtx.closePath();maskCtx.fill();maskCtx.restore();ctx.save();ctx.globalCompositeOperation=state.inverted?'destination-out':'destination-in';ctx.drawImage(maskCanvas,0,0);ctx.restore()}}
-function loop(){if(state){drawSource();if(media&&state.type==='video'){let target=state.currentTime;if(typeof target==='number'&&Math.abs(media.currentTime-target)>.65&&Number.isFinite(target))try{media.currentTime=target}catch(_){}media.volume=(state.volume||0)/100;if(state.playing&&!media.paused){}else if(state.playing&&media.paused)media.play().catch(()=>{});else if(!state.playing&&!media.paused)media.pause()}}requestAnimationFrame(loop)}loop();
-document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};document.getElementById('black').onclick=()=>{black=!black;document.getElementById('black').textContent=black?'Mostrar imagem':'Tela preta'};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen();if(e.key.toLowerCase()==='b')black=!black;if(e.key.toLowerCase()==='f')document.getElementById('full').click()});
+(() => {
+  const $ = id => document.getElementById(id);
+  const numSaida = Math.max(1, parseInt(new URLSearchParams(location.search).get('saida') || '1', 10) || 1);
+  const cv = $('saida'), ids = $('ids'), ictx = ids.getContext('2d');
+  let proj = null, transporte = null, pretaLocal = false, idsLocal = false, ultimoSinal = 0, r;
+  try { r = new RMD.Renderizador(cv, { muda: false, preservar: true }); }
+  catch (e) { $('msgEspera').textContent = e.message; return; }
+  r.avisos = m => aviso(m);
+  const canal = new BroadcastChannel(RMD.CANAL);
+  function aviso(t, ms) { const a = $('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', ms || 5000); }
+  function regiao() { const s = (proj?.saidas || []).find(x => x.id === numSaida) || (proj ? { x: 0, y: 0, w: proj.largura, h: proj.altura, nome: 'Projetor ' + numSaida } : null); return s; }
+  function ajustar() {
+    const g = regiao(); const dpr = Math.min(devicePixelRatio || 1, 2);
+    const aw = innerWidth, ah = innerHeight, ra = g ? g.w / g.h : aw / ah;
+    let w = aw, h = aw / ra; if (h > ah) { h = ah; w = ah * ra; }
+    [cv, ids].forEach(c => { c.style.width = w + 'px'; c.style.height = h + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
+    ids.style.left = (aw - w) / 2 + 'px'; ids.style.top = (ah - h) / 2 + 'px';
+  }
+  addEventListener('resize', ajustar);
+  function receber(p, t) {
+    const antes = JSON.stringify(regiao() || {});
+    proj = RMD.normalizar(p); transporte = t || transporte; ultimoSinal = Date.now();
+    $('espera').style.display = 'none';
+    const g = regiao(); $('nomeSaida').textContent = (g?.nome || ('Projetor ' + numSaida)) + ' · ' + (proj.nome || '');
+    if (JSON.stringify(g || {}) !== antes) ajustar();
+    r.aplicarTransporte(proj, transporte);
+  }
+  canal.onmessage = e => {
+    const d = e.data || {};
+    if (d.tipo === 'projeto') receber(d.projeto, d.transporte);
+    else if (d.tipo === 'transporte') { transporte = d.transporte; if (proj) r.aplicarTransporte(proj, transporte); }
+    else if (d.tipo === 'midia-apagada') r.esquecer(d.id);
+    else if (d.tipo === 'quem') canal.postMessage({ tipo: 'saida-ola', saida: numSaida, largura: cv.width, altura: cv.height });
+  };
+  canal.postMessage({ tipo: 'saida-ola', saida: numSaida });
+  // Sem editor aberto: mostra o último projeto salvo neste aparelho
+  setTimeout(async () => {
+    if (proj) return;
+    try {
+      const id = await RMD.db.ler('ultimoProjeto'); const p = id && await RMD.db.projeto(id);
+      if (p && !proj) { receber(p.dados, null); aviso('Mostrando o último projeto salvo. Abra o editor para fazer ajustes.'); }
+      else if (!proj) $('msgEspera').textContent = 'Nenhum projeto ainda. Abra o editor e toque em “Abrir saída”.';
+    } catch (e) { $('msgEspera').textContent = 'Aguardando o editor… (' + e.message + ')'; }
+  }, 1800);
+  function desenharIds() {
+    ictx.clearRect(0, 0, ids.width, ids.height);
+    if (!proj || !(proj.saida?.ids || idsLocal)) return;
+    const g = regiao(), sx = ids.width / g.w, sy = ids.height / g.h, f = Math.max(14, ids.height / 22);
+    ictx.lineWidth = Math.max(2, ids.width / 500); ictx.font = `bold ${f}px system-ui`;
+    proj.superficies.forEach((s, i) => {
+      if ((s.saida || 1) !== numSaida) return;
+      const c = s.cantos.map(p => ({ x: (p.x - g.x) * sx, y: (p.y - g.y) * sy }));
+      ictx.strokeStyle = s.visivel ? '#38d8ee' : '#fb7185'; ictx.beginPath(); c.forEach((p, k) => k ? ictx.lineTo(p.x, p.y) : ictx.moveTo(p.x, p.y)); ictx.closePath(); ictx.stroke();
+      const cx = c.reduce((a, p) => a + p.x, 0) / 4, cy = c.reduce((a, p) => a + p.y, 0) / 4;
+      const t = String(i + 1).padStart(2, '0') + ' · ' + s.nome; const w = ictx.measureText(t).width;
+      ictx.fillStyle = '#000c'; ictx.fillRect(cx - w / 2 - 10, cy - f, w + 20, f * 1.5); ictx.fillStyle = '#fff'; ictx.textAlign = 'center'; ictx.fillText(t, cx, cy + f * 0.25); ictx.textAlign = 'left';
+      c.forEach((p, k) => { ictx.beginPath(); ictx.arc(p.x, p.y, f * 0.55, 0, 7); ictx.fillStyle = '#fbbf24'; ictx.fill(); ictx.fillStyle = '#000'; ictx.fillText(String(k + 1), p.x - f * 0.22, p.y + f * 0.35); });
+    });
+  }
+  function laco() {
+    if (proj) {
+      const p = pretaLocal ? Object.assign({}, proj, { saida: Object.assign({}, proj.saida, { preta: true }) }) : proj;
+      r.desenhar(p, { regiao: regiao(), saida: numSaida });
+      desenharIds();
+    }
+    requestAnimationFrame(laco);
+  }
+  ajustar(); laco();
+  // relatório para o editor
+  setInterval(() => canal.postMessage({ tipo: 'saida-status', saida: numSaida, largura: cv.width, altura: cv.height, tela: screen.width + '×' + screen.height }), 2000);
+  addEventListener('beforeunload', () => canal.postMessage({ tipo: 'saida-fechou', saida: numSaida }));
+  // ferramentas (somem sozinhas para não aparecer na projeção)
+  let tm; const mexeu = () => { document.body.classList.remove('oculto'); clearTimeout(tm); tm = setTimeout(() => document.body.classList.add('oculto'), 2500); };
+  addEventListener('pointermove', mexeu); addEventListener('pointerdown', mexeu); mexeu();
+  $('bFull').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => aviso('O navegador não deixou entrar em tela cheia. Aperte F11.')); else document.exitFullscreen?.(); };
+  $('bPreta').onclick = () => { pretaLocal = !pretaLocal; $('bPreta').textContent = pretaLocal ? 'Mostrar imagem' : 'Tela preta'; };
+  $('bIds').onclick = () => { idsLocal = !idsLocal; };
+  $('bSom').onclick = () => { r.midias.forEach(e => { if (e.el && e.el.play) { e.el.muted = false; e.el.play().catch(() => { }); } }); if (proj) r.aplicarTransporte(proj, transporte); aviso('Som liberado nesta janela.'); };
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'f') $('bFull').click(); if (k === 'b') $('bPreta').click(); if (k === 'i') $('bIds').click(); });
+  document.addEventListener('dblclick', () => $('bFull').click());
 })();
 </script></body></html>
