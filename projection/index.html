@@ -72,6 +72,23 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
  .rail .rl,.rail-sep{display:none}.rail button{width:44px;height:42px}
  .toolbar{flex-wrap:wrap}.stage-wrap{padding:8px}.inspector{border-left:0;border-top:1px solid var(--line)}.body{overflow:visible}.ajuda{display:none}
 }
+
+/* modo projeção neste aparelho (celular/tablet ligado ao projetor) */
+#projetar{position:fixed;inset:0;background:#000;z-index:100;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#projetar.on{display:block}#projetar canvas{position:absolute}
+#pMenu{position:absolute;top:12px;right:12px;width:min(300px,80vw);max-height:calc(100% - 24px);overflow:auto;display:none;flex-direction:column;gap:8px;background:#0b1220f2;border:1px solid #33506e;border-radius:16px;padding:12px;box-shadow:0 20px 60px #000c}
+#pMenu.on{display:flex}#pMenu button{width:100%;min-height:46px;font-size:15px}
+#pMenu .t{font-size:11px;color:#8fa1bb;letter-spacing:1px;font-weight:800}
+#pDica{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#0b1220e6;border:1px solid #33506e;color:#cfe3fb;border-radius:30px;padding:8px 14px;font-size:13px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+/* celular deitado: tudo mais compacto para sobrar espaço para a cena */
+@media(max-height:520px) and (orientation:landscape){
+ header{min-height:0;padding:4px 10px;gap:8px;flex-wrap:nowrap}.brand{flex:0 0 auto}.brandmeta,.estado-salvo,.conexoes{display:none}.logo{width:30px;height:30px;font-size:16px}.brandname{font-size:13px}
+ .top-actions{width:auto;margin-left:auto;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px}.top-actions button{width:auto;min-height:32px;padding:5px 9px;font-size:11px;white-space:nowrap}
+ .workspace{height:calc(100vh - 42px);min-height:0;grid-template-columns:48px minmax(0,1fr) 250px;grid-template-rows:none}
+ .rail{flex-direction:column;flex-wrap:nowrap;border-right:1px solid var(--line);border-bottom:0;padding:6px 3px;gap:3px}.rail button{width:40px;height:36px;font-size:15px}.rail .rl,.rail-sep{display:none}
+ .toolbar{min-height:0;padding:4px 8px;gap:5px;flex-wrap:nowrap}.toolbar button{min-height:30px;padding:4px 8px;font-size:11px}.tl,.div{display:none}
+ .stage-wrap{padding:6px}.inspector{border-left:1px solid var(--line);border-top:0}.body{overflow:auto}.bottom{display:none}.ajuda{display:none}.hud{top:6px;left:8px}
+}
 </style>
 </head>
 <body>
@@ -82,6 +99,7 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
   <button id="bProjetos">☰ Projetos</button>
   <button id="bAmbiente">▧ Prévia no ambiente</button>
   <button id="bPretaTopo" title="Tela preta (B)">■ Tela preta</button>
+  <button class="primary" id="bProjetar" title="Usar este celular/tablet ligado ao projetor (cabo HDMI ou espelhamento)">⛶ Projetar daqui</button>
   <button class="primary" id="bSaida">▣ Abrir saída</button>
   <div class="conexoes"><span class="pill" id="pSaida">Projetor: fechado</span><span class="pill hidden" id="pCelular">Celular: —</span></div>
  </div>
@@ -121,7 +139,7 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
    <div class="hud"><span id="hudRes">1920 × 1080</span><span id="hudModo">MOVER</span><span id="hudPreta" class="preta hidden">PROJETOR EM TELA PRETA</span><span id="hudPadrao" class="hidden"></span></div>
    <div class="ajuda" id="ajuda">Toque numa superfície para selecionar e arraste para mover.</div>
   </div>
-  <div class="bottom"><span><i class="dot" id="dot"></i><strong id="status">Pronto</strong></span><span id="infoSup"></span><span style="flex:1"></span><span id="infoPontos"></span><span>STUDIO 3.0</span></div>
+  <div class="bottom"><span><i class="dot" id="dot"></i><strong id="status">Pronto</strong></span><span id="infoSup"></span><span style="flex:1"></span><span id="infoPontos"></span><span>STUDIO 3.1</span></div>
  </section>
  <aside class="inspector">
   <div class="tabs"><button class="active" data-aba="sup">Superfícies</button><button data-aba="midia">Mídia</button><button data-aba="proj">Projeto</button></div>
@@ -207,7 +225,19 @@ input[type=number],input[type=text],select{width:100%;background:#0b1422;color:#
 <input id="arqMidia" type="file" accept="image/*,video/*,.svg,.mp4,.webm,.m4v,.mov" multiple>
 <input id="arqProjeto" type="file" accept=".json,.rmdproj,.rmdpack,application/json">
 <div class="toast" id="toast"></div>
-<script src="./engine.js?v=3.0.0"></script>
+<div id="projetar"><canvas id="pcv"></canvas><canvas id="pover"></canvas>
+ <div id="pDica">Toque e segure (ou toque com 2 dedos) para abrir o menu</div>
+ <div id="pMenu"><div class="t">PROJETANDO DESTE APARELHO</div>
+  <button id="pmAjustar" class="primary">⌗ Ajustar cantos na parede</button>
+  <button id="pmProx">Próxima superfície</button>
+  <button id="pmMalha">▦ Ajustar malha</button>
+  <button id="pmTocar">▶ Tocar / pausar vídeo</button>
+  <button id="pmGrade">Grade de calibração</button>
+  <button id="pmPreta">■ Tela preta</button>
+  <button id="pmFechar">Fechar menu</button>
+  <button id="pmSair" class="danger">↩ Voltar ao editor</button>
+ </div></div>
+<script src="./engine.js?v=3.1.0"></script>
 <script src="./qrcode.js"></script>
-<script src="./editor.js?v=3.0.0"></script>
+<script src="./editor.js?v=3.1.0"></script>
 </body></html>

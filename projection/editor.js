@@ -87,10 +87,12 @@
   new ResizeObserver(ajustarPalco).observe($('palco'));
   const kx = () => over.width / proj.largura, ky = () => over.height / proj.altura;
   function ptr(e) { const r = over.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * proj.largura, y: (e.clientY - r.top) / r.height * proj.altura }; }
-  const raio = () => 14 * proj.largura / over.getBoundingClientRect().width; // raio de toque em coordenadas do projeto
+  const toque = matchMedia('(pointer: coarse)').matches;
+  const raio = () => (toque ? 22 : 14) * proj.largura / over.getBoundingClientRect().width; // raio de toque em coordenadas do projeto
 
   /* ------------------------------------------------------------ desenho */
   function laco() {
+    if (proj && pj.ativo) { pjDesenhar(); requestAnimationFrame(laco); return; }
     if (proj) {
       const tela = Object.assign({}, proj, { saida: Object.assign({}, proj.saida, { preta: false }) });
       rend.desenhar(tela, { ignorarPreta: true, ignorarPadrao: true });
@@ -504,6 +506,7 @@
     if (k === 'v') setFerr('mover'); else if (k === 'c') setFerr('cantos'); else if (k === 'm') setFerr('malha'); else if (k === 'r') setFerr('retangulo'); else if (k === 'p') setFerr('poligono');
     else if (k === 'b') setPreta(); else if (k === 'f') abrirSaida(1);
     else if (k === 'enter' && rascunho.length >= 3) concluirForma();
+    else if (k === 'escape' && pj.ativo) { sairProjecao(); }
     else if (k === 'escape') { rascunho = []; alcaPonto = null; atualizarLeves(); }
     else if (k === ' ') { e.preventDefault(); tocarPausar(); }
     else if (k.startsWith('arrow') && alcaPonto && sup()) {
@@ -524,7 +527,7 @@
     if (pedidoInstalar) { pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice; pedidoInstalar = null; if (r.outcome === 'accepted') toast('Instalando…', 'ok'); }
     else toast('No Chrome/Edge: menu ⋮ › “Instalar aplicativo” (ou “Adicionar à tela inicial” no Android).', 'aviso', 8000);
   };
-  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.0.0', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=3.1.0', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { }));
 
   /* ------------------------------------------------------------ controle pelo celular (servidor local) */
   let remoto = { ativo: false, tEnv: 0, celulares: 0 };
@@ -584,6 +587,87 @@
     remotoEnviar(true);
   }
 
+  /* ------------------------------------------------------------ projetar deste aparelho (celular/tablet no projetor) */
+  const pj = { ativo: false, r: null, ajustando: false, malha: false, arr: null, menuT: 0, lp: 0, inicio: null, trava: null };
+  const pcv = $('pcv'), pov = $('pover'), pctx = pov.getContext('2d');
+  function pjRegiao() { return proj.saidas[0] || { x: 0, y: 0, w: proj.largura, h: proj.altura }; }
+  function pjTamanho() {
+    const g = pjRegiao(), aw = innerWidth, ah = innerHeight, ra = g.w / g.h; let w = aw, h = aw / ra; if (h > ah) { h = ah; w = ah * ra; }
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    [pcv, pov].forEach(c => { c.style.width = w + 'px'; c.style.height = h + 'px'; c.style.left = (aw - w) / 2 + 'px'; c.style.top = (ah - h) / 2 + 'px'; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
+  }
+  async function entrarProjecao() {
+    if (!pj.r) { try { pj.r = new RMD.Renderizador(pcv, { muda: false, preservar: true }); pj.r.avisos = m => toast(m, 'erro'); } catch (e) { return toast('Não foi possível projetar: ' + e.message, 'erro'); } }
+    pj.ativo = true; $('projetar').classList.add('on'); pjTamanho();
+    try { await $('projetar').requestFullscreen?.({ navigationUI: 'hide' }); } catch (_) { }
+    try { await screen.orientation?.lock?.('landscape'); } catch (_) { }
+    try { pj.trava = await navigator.wakeLock?.request('screen'); } catch (_) { }
+    pj.r.aplicarTransporte(proj, transporte());
+    $('pDica').style.opacity = 1; setTimeout(() => $('pDica').style.opacity = 0, 5000);
+    setTimeout(pjTamanho, 400);
+  }
+  function sairProjecao() {
+    pj.ativo = false; pj.ajustando = false; pj.malha = false; $('projetar').classList.remove('on'); $('pMenu').classList.remove('on');
+    pj.r?.midias.forEach(e => { if (e.el && e.el.pause) e.el.pause(); });
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { });
+    try { screen.orientation?.unlock?.(); } catch (_) { }
+    try { pj.trava?.release(); } catch (_) { } pj.trava = null;
+    ajustarPalco(); painel();
+  }
+  addEventListener('resize', () => { if (pj.ativo) pjTamanho(); });
+  document.addEventListener('visibilitychange', async () => { if (pj.ativo && document.visibilityState === 'visible' && !pj.trava) { try { pj.trava = await navigator.wakeLock?.request('screen'); } catch (_) { } } });
+  function pjDesenhar() {
+    const g = pjRegiao();
+    pj.r.desenhar(proj, { regiao: g, saida: 1 });
+    pctx.clearRect(0, 0, pov.width, pov.height);
+    if (!pj.ajustando && !pj.malha) return;
+    const s = sup(); if (!s) return;
+    const sx = pov.width / g.w, sy = pov.height / g.h, P = p => ({ x: (p.x - g.x) * sx, y: (p.y - g.y) * sy }), r = 26 * Math.min(devicePixelRatio || 1, 2);
+    const H = RMD.homografia(s.cantos);
+    pctx.lineWidth = 3; pctx.strokeStyle = '#38d8ee'; pctx.beginPath(); caminho(s, H).forEach((p, k) => { const q = P(p); k ? pctx.lineTo(q.x, q.y) : pctx.moveTo(q.x, q.y); }); pctx.closePath(); pctx.stroke();
+    if (pj.malha) { const m = s.malha; for (let j = 0; j <= m.linhas; j++) for (let i = 0; i <= m.colunas; i++) { const q = P(RMD.pontoControleMalha(s, i, j, H)); pctx.beginPath(); pctx.arc(q.x, q.y, r * 0.6, 0, 7); pctx.fillStyle = '#000a'; pctx.fill(); pctx.strokeStyle = '#fbbf24'; pctx.stroke(); } }
+    else s.cantos.forEach((p, k) => { const q = P(p); pctx.beginPath(); pctx.arc(q.x, q.y, r, 0, 7); pctx.fillStyle = pj.arr?.i === k ? '#38d8ee' : '#000b'; pctx.fill(); pctx.strokeStyle = '#38d8ee'; pctx.stroke(); pctx.fillStyle = pj.arr?.i === k ? '#000' : '#fff'; pctx.font = `bold ${r * 0.9}px system-ui`; pctx.textAlign = 'center'; pctx.fillText(String(k + 1), q.x, q.y + r * 0.32); pctx.textAlign = 'left'; });
+    const n = idxSup() + 1; pctx.font = `bold ${r * 0.75}px system-ui`; pctx.fillStyle = '#000c'; const txt = (pj.malha ? 'Malha · ' : 'Cantos · ') + String(n).padStart(2, '0') + ' ' + s.nome; pctx.fillRect(10, 10, pctx.measureText(txt).width + 24, r * 1.3); pctx.fillStyle = '#a5f3fc'; pctx.fillText(txt, 22, 10 + r * 0.92);
+  }
+  function pjPonto(e) { const g = pjRegiao(), b = pov.getBoundingClientRect(); return { x: g.x + (e.clientX - b.left) / b.width * g.w, y: g.y + (e.clientY - b.top) / b.height * g.h }; }
+  function pjMenu(abrir) { $('pMenu').classList.toggle('on', abrir); clearTimeout(pj.menuT); if (abrir) pj.menuT = setTimeout(() => $('pMenu').classList.remove('on'), 8000); pjBotoes(); }
+  function pjBotoes() { $('pmAjustar').textContent = pj.ajustando ? '✓ Concluir ajuste dos cantos' : '⌗ Ajustar cantos na parede'; $('pmMalha').textContent = pj.malha ? '✓ Concluir ajuste da malha' : '▦ Ajustar malha'; $('pmPreta').textContent = proj.saida.preta ? '▶ Mostrar imagem' : '■ Tela preta'; $('pmGrade').textContent = proj.saida.padrao === 'grade' ? 'Esconder grade' : 'Grade de calibração'; }
+  const area = $('projetar'); let dedos = new Map();
+  area.addEventListener('pointerdown', e => {
+    if (e.target.closest('#pMenu')) return;
+    dedos.set(e.pointerId, e);
+    if (dedos.size >= 2) { clearTimeout(pj.lp); pj.arr = null; return pjMenu(true); }
+    area.setPointerCapture(e.pointerId);
+    const p = pjPonto(e), s = sup(), g = pjRegiao(), lim = 34 * g.w / pov.getBoundingClientRect().width;
+    pj.inicio = { x: e.clientX, y: e.clientY };
+    if (s && pj.ajustando) { const k = maisPerto(s.cantos, p, lim * 1.4); if (k >= 0) { marcar(); pj.arr = { tipo: 'canto', i: k }; return; } }
+    if (s && pj.malha) { const H = RMD.homografia(s.cantos), mm = s.malha, L = mm.colunas + 1, lst = []; for (let j = 0; j <= mm.linhas; j++) for (let i = 0; i <= mm.colunas; i++) lst.push(RMD.pontoControleMalha(s, i, j, H)); const k = maisPerto(lst, p, lim * 1.2); if (k >= 0) { marcar(); if (!mm.d) mm.d = lst.map(() => ({ x: 0, y: 0 })); pj.arr = { tipo: 'malha', i: k, base: RMD.aplicarH(H, (k % L) / mm.colunas, Math.floor(k / L) / mm.linhas) }; return; } }
+    if ((pj.ajustando || pj.malha)) { for (let i = proj.superficies.length - 1; i >= 0; i--) { const q = proj.superficies[i]; if (RMD.dentro(q, p.x, p.y)) { if (q.id !== selId) { selId = q.id; break; } marcar(); pj.arr = { tipo: 'mover', ultimo: p }; break; } } }
+    pj.lp = setTimeout(() => { if (pj.arr?.tipo === 'mover') { pj.arr = null; historia.pop(); botoesHist(); } pjMenu(true); }, 650); // tocar e segurar (sem arrastar) abre o menu
+  });
+  area.addEventListener('pointermove', e => {
+    if (pj.inicio && Math.hypot(e.clientX - pj.inicio.x, e.clientY - pj.inicio.y) > 12) clearTimeout(pj.lp);
+    if (!pj.arr) return; const s = sup(); if (!s) return; const p = pjPonto(e);
+    if (pj.arr.tipo === 'canto') s.cantos[pj.arr.i] = { x: p.x, y: p.y };
+    else if (pj.arr.tipo === 'malha') s.malha.d[pj.arr.i] = { x: p.x - pj.arr.base.x, y: p.y - pj.arr.base.y };
+    else if (pj.arr.tipo === 'mover') { const dx = p.x - pj.arr.ultimo.x, dy = p.y - pj.arr.ultimo.y; pj.arr.ultimo = p; s.cantos = s.cantos.map(q => ({ x: q.x + dx, y: q.y + dy })); }
+    mudou(false);
+  });
+  const pjFim = e => { dedos.delete(e.pointerId); clearTimeout(pj.lp); if (pj.arr) { pj.arr = null; salvar(); } pj.inicio = null; };
+  area.addEventListener('pointerup', pjFim); area.addEventListener('pointercancel', pjFim);
+  area.addEventListener('contextmenu', e => e.preventDefault());
+  $('pmAjustar').onclick = () => { pj.ajustando = !pj.ajustando; pj.malha = false; if (pj.ajustando && !sup()) selId = proj.superficies[0]?.id; pjMenu(false); if (pj.ajustando) toast('Arraste os cantos numerados até a superfície real. Toque numa superfície para escolher outra. Toque e segure para concluir.', 'ok', 6000); };
+  $('pmMalha').onclick = () => { pj.malha = !pj.malha; pj.ajustando = false; pjMenu(false); };
+  $('pmProx').onclick = () => { const l = proj.superficies; if (!l.length) return; selId = l[(idxSup() + 1) % l.length].id; pj.ajustando = true; pjMenu(false); };
+  $('pmTocar').onclick = () => { const s = proj.superficies.find(q => q.midiaId && rend.video(q.midiaId)); if (!s) return toast('Nenhum vídeo no projeto.', 'aviso'); marcar(); const novo = !(s.video.tocando !== false); proj.superficies.forEach(q => { if (q.midiaId && rend.video(q.midiaId)) q.video.tocando = novo; }); rend.aplicarTransporte(proj, null); pj.r.aplicarTransporte(proj, transporte()); mudou(false); pjMenu(false); };
+  $('pmGrade').onclick = () => { setPadrao(proj.saida.padrao === 'grade' ? null : 'grade'); pjBotoes(); };
+  $('pmPreta').onclick = () => { setPreta(); pjBotoes(); };
+  $('pmFechar').onclick = () => pjMenu(false);
+  $('pmSair').onclick = sairProjecao;
+  document.addEventListener('fullscreenchange', () => { if (pj.ativo && !document.fullscreenElement) { /* saiu da tela cheia pelo botão voltar do aparelho */ pjMenu(true); } });
+  $('bProjetar').onclick = () => { if (!proj.superficies.some(s => s.visivel && (s.midiaId || s.padrao))) toast('Coloque uma imagem ou vídeo antes de projetar.', 'aviso'); entrarProjecao(); };
+  setInterval(() => { if (pj.ativo && pj.r) pj.r.aplicarTransporte(proj, transporte()); }, 1000);
+
   /* ------------------------------------------------------------ início */
   function carregar(p) {
     proj = RMD.normalizar(p); selId = proj.superficies[0]?.id || null; historia = []; futuro = []; rascunho = []; alcaPonto = null;
@@ -597,6 +681,6 @@
     await carregarBiblioteca();
     setFerr('mover'); laco(); iniciarRemoto();
     status(p ? 'Projeto “' + proj.nome + '” aberto' : 'Pronto. Adicione uma imagem ou vídeo.');
-    window.__studio = { get proj() { return proj; }, get sel() { return selId; }, comando, rend, salvar }; // usado pelos testes automáticos
+    window.__studio = { get proj() { return proj; }, get sel() { return selId; }, comando, rend, salvar, pj }; // usado pelos testes automáticos
   })();
 })();

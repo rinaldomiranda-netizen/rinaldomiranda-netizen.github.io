@@ -24,6 +24,17 @@ Projeção mapeada (projection mapping) para computador, projetor e celular. Fun
 | Controle pelo celular | Abrindo pelo ícone do computador, a aba **Projeto** mostra um QR Code. O celular (mesmo Wi-Fi, sem internet) controla: tela preta, padrões, identificar, superfícies (mostrar/ocultar, opacidade, mídia, tocar/pausar vídeo), ajuste fino dos cantos com setas, mover a superfície, desfazer e abrir projetos. |
 | Desfazer / refazer | Ctrl+Z / Ctrl+Y (até 80 passos). |
 
+## Usar só com celular ou tablet (sem computador)
+
+1. **Instalar:** no celular/tablet, abra https://rinaldomiranda-netizen.github.io/projection/ no Chrome › menu ⋮ › **Instalar aplicativo**. Aparece o ícone **RMD Projection** na tela inicial. Depois de aberto uma vez com internet, ele funciona **sem internet** no local do evento.
+2. **Preparar em casa:** adicione as imagens e vídeos e monte as superfícies. Tudo fica guardado no próprio aparelho.
+3. **Ligar ao projetor:** cabo **USB-C → HDMI** (o celular precisa ter saída de vídeo) ou **espelhamento sem fio** (Transmitir/Smart View/Chromecast). O projetor mostra a tela do aparelho.
+4. **Projetar:** toque em **⛶ Projetar daqui**. A tela fica cheia, deitada, só com a imagem, e não apaga sozinha.
+5. **Ajustar na parede:** toque e segure (ou toque com 2 dedos) para abrir o menu › **Ajustar cantos na parede**. Arraste os números 1-4 até os cantos do objeto real. Você vê o resultado direto na parede. Também tem malha, próxima superfície, grade, tela preta e tocar/pausar vídeo.
+6. **Voltar ao editor:** menu › **Voltar ao editor**.
+
+Dicas: use a resolução do projeto igual à do projetor (aba Projeto), deixe o aparelho na tomada e, no espelhamento sem fio, prefira o cabo para vídeos (o sem fio pode atrasar).
+
 ## Instalação
 
 **Windows (computador da RMD):** pasta `Desktop\ALFA\modules\projection-studio`. O arquivo `RMD Projection Studio.bat` cria o ícone na Área de Trabalho e abre o editor. Precisa do Python 3 (já instalado no computador). Na primeira vez o Windows pode perguntar sobre o Firewall: permita em **redes privadas** para o celular conseguir conectar. Com internet, ele baixa sozinho a versão nova do site.
@@ -61,6 +72,7 @@ Projeção mapeada (projection mapping) para computador, projetor e celular. Fun
 
 ## Histórico de versões
 
+- **3.1.0 (23/12/2026)** — modo **Projetar daqui** para usar só o celular/tablet ligado ao projetor: tela cheia deitada, tela sempre acesa, menu por toque longo, ajuste dos cantos e da malha na própria projeção; layout compacto para celular deitado; pontos de toque maiores.
 - **3.0.0 (23/12/2026)** — várias superfícies, corner pin com perspectiva real, malha de deformação, recortes editáveis, mistura de bordas, vários projetores, biblioteca de mídia guardada no aparelho, gerenciador de projetos, pacote com mídias, padrões de calibração completos, prévia no ambiente com perspectiva real, controle pelo celular (servidor local), ícone no computador e teste automático no Chrome.
 - **2.x (14/12/2026)** — editor com uma máscara poligonal, saída em segunda janela e prévia no ambiente.
 

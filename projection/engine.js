@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const RMD = (window.RMD = window.RMD || {});
-  RMD.VERSION = '3.0.0';
+  RMD.VERSION = '3.1.0';
   RMD.CANAL = 'rmd-projection-studio-3';
 
   /* ------------------------------------------------------------------ banco local */

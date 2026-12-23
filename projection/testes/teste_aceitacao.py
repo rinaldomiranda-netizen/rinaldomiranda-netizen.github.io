@@ -284,6 +284,31 @@ async def main():
         item("Editor no celular (toque, adicionar mídia)", not merr, "; ".join(merr))
         await mob.close()
 
+
+        # celular deitado ligado ao projetor: projetar deste aparelho e ajustar os cantos na própria projeção
+        mob = await b.new_context(viewport={"width": 851, "height": 393}, is_mobile=True, has_touch=True, device_scale_factor=2)
+        mp = await mob.new_page(); merr = []
+        mp.on("pageerror", lambda e: merr.append(str(e)))
+        await mp.goto(URL); await mp.wait_for_function("() => window.__studio && window.__studio.proj")
+        async with mp.expect_file_chooser() as fc: await mp.tap("#bAddMidia")
+        await (await fc.value).set_files(os.path.join(ARQ, "img.jpg"))
+        await mp.wait_for_function("() => window.__studio.proj.superficies[0].midiaId", timeout=10000)
+        await mp.tap("#bProjetar"); await mp.wait_for_timeout(1200)
+        px = await pixel_canvas(mp, "#pcv", 0.5, 0.5)
+        item("Projetar deste celular (tela cheia só com a imagem)", sum(px[:3]) > 150, "cor %s" % px[:3])
+        await mp.mouse.move(400, 200); await mp.mouse.down(); await mp.wait_for_timeout(900); await mp.mouse.up()
+        menu = await mp.evaluate("() => document.getElementById('pMenu').classList.contains('on')")
+        await mp.tap("#pmAjustar"); await mp.wait_for_timeout(300)
+        bx = await mp.locator("#pover").bounding_box()
+        await arrastar(mp, (bx["x"] + 3, bx["y"] + 3), (bx["x"] + 123, bx["y"] + 63))
+        c0 = await mp.evaluate("() => window.__studio.proj.superficies[0].cantos[0]")
+        await mp.screenshot(path=os.path.join(FOTOS, "09_projetando_do_celular.png"))
+        item("Celular: menu por toque longo e ajuste dos cantos na própria projeção", menu and c0["x"] > 200, "canto 1 = %s" % c0)
+        await mp.mouse.move(400, 250); await mp.mouse.down(); await mp.wait_for_timeout(900); await mp.mouse.up()
+        await mp.tap("#pmSair"); await mp.wait_for_timeout(500)
+        item("Voltar do modo projeção para o editor", not await mp.evaluate("() => window.__studio.pj.ativo") and not merr, "; ".join(merr))
+        await mob.close()
+
         # controle pelo celular (servidor local)
         if URL_LOCAL:
             pc = await ctx.new_page()

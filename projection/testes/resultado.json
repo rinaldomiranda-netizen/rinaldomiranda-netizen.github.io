@@ -1,9 +1,9 @@
 {
- "data": "2026-12-23 08:45",
+ "data": "2026-12-23 09:19",
  "navegador": "Google Chrome (Playwright)",
  "url": "http://localhost:8765/projection/",
- "aprovados": 39,
- "total": 39,
+ "aprovados": 42,
+ "total": 42,
  "itens": [
   {
    "item": "Aplicação abre sem erro",
@@ -172,6 +172,21 @@
   },
   {
    "item": "Editor no celular (toque, adicionar mídia)",
+   "resultado": "APROVADO",
+   "detalhe": ""
+  },
+  {
+   "item": "Projetar deste celular (tela cheia só com a imagem)",
+   "resultado": "APROVADO",
+   "detalhe": "cor [30, 90, 200]"
+  },
+  {
+   "item": "Celular: menu por toque longo e ajuste dos cantos na própria projeção",
+   "resultado": "APROVADO",
+   "detalhe": "canto 1 = {'x': 338.0203068390213, 'y': 173.1297709923664}"
+  },
+  {
+   "item": "Voltar do modo projeção para o editor",
    "resultado": "APROVADO",
    "detalhe": ""
   },

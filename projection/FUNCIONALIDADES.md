@@ -7,9 +7,13 @@ Atualizado em 23/12/2026 (versão 3.0.0). Resultado detalhado dos testes: `teste
 - Os botões pararam de responder por causa de um erro de sintaxe no JavaScript, que travava a página inteira. Ele foi corrigido no próprio dia 14/12 (commit 33cd9fc).
 - Testado no Chrome em 23/12, a versão 2 já abria o seletor de arquivo, a saída e a prévia. Faltavam: perspectiva real, várias superfícies, malha, vários projetores, controle pelo celular, mídia guardada (ao recarregar, perdia tudo) e ícone no computador.
 
-## Pronto e testado automaticamente no Chrome (39 de 39 itens aprovados)
+## Pronto e testado automaticamente no Chrome (42 de 42 itens aprovados)
 
 Abrir sem erro · importar imagem · importar vídeo MP4 e reproduzir · pausar e retomar · arrastar e soltar (WebM) · arquivo inválido mostra erro sem travar · substituir mídia · escala e enquadramento · remover mídia · cantos com perspectiva real · desfazer e refazer · nova superfície · recorte retangular · inverter recorte · recorte poligonal · editar pontos do recorte · malha de deformação · restaurar malha · opacidade · ocultar superfície · abrir a saída e enviar a imagem · indicador de projetor conectado · tela preta · padrões de calibração (barras, branca, grade) · fechar e reabrir a saída · prévia no ambiente com foto e cantos · salvar e abrir de novo com a mídia · exportar configuração · exportar pacote com mídias · importar projeto e pacote · arquivo de projeto errado mostra erro · duplicar e excluir projetos · tela cheia · editor no celular (toque) · celular conecta pelo servidor local · celular liga/desliga a tela preta · celular ajusta os cantos · celular muda a opacidade · nenhum erro de JavaScript.
+
+## Usar só com celular/tablet (3.1.0)
+
+Modo **Projetar daqui**: tela cheia deitada, tela sempre acesa, menu por toque longo, ajuste dos cantos e da malha na própria projeção. Testado com tela de celular simulada (42 de 42 itens aprovados). Falta testar com o seu celular e o cabo/espelhamento de verdade.
 
 ## Pronto, mas depende de teste com o equipamento real
 

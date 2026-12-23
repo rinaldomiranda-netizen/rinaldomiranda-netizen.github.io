@@ -19,7 +19,7 @@ button:hover{border-color:#38d8ee}
 <div id="espera"><div><strong>RMD Projection Studio</strong><span id="msgEspera">Aguardando o editor…</span><br><small>Arraste esta janela para o projetor e toque em Tela cheia.</small></div></div>
 <div id="ferr"><span id="nomeSaida" style="align-self:center;color:#8fa1bb;padding:0 6px"></span><button id="bFull">⛶ Tela cheia</button><button id="bPreta">Tela preta</button><button id="bIds">Identificar</button><button id="bSom">🔈 Ativar som</button></div>
 <div id="aviso"></div>
-<script src="./engine.js?v=3.0.0"></script>
+<script src="./engine.js?v=3.1.0"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -89,6 +89,9 @@ button:hover{border-color:#38d8ee}
     requestAnimationFrame(laco);
   }
   ajustar(); laco();
+  // mantém a tela do aparelho ligada enquanto projeta (celular/tablet ligado ao projetor)
+  let trava = null; const manter = async () => { try { if (!trava && document.visibilityState === 'visible') { trava = await navigator.wakeLock?.request('screen'); trava?.addEventListener('release', () => trava = null); } } catch (_) { } };
+  manter(); document.addEventListener('visibilitychange', manter); addEventListener('pointerdown', manter);
   // relatório para o editor
   setInterval(() => canal.postMessage({ tipo: 'saida-status', saida: numSaida, largura: cv.width, altura: cv.height, tela: screen.width + '×' + screen.height }), 2000);
   addEventListener('beforeunload', () => canal.postMessage({ tipo: 'saida-fechou', saida: numSaida }));
