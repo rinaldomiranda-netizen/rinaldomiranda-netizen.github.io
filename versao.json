@@ -1,13 +1,13 @@
 {
  "android": {
-  "codigo": 2,
-  "versao": "1.2",
+  "codigo": 3,
+  "versao": "1.3",
   "arquivo": "RadarSentinel.apk",
-  "sha256": "044402245b5090489c3cb9bf96af0943ddd5be3301d504b11994c6c139770a08"
+  "sha256": "e59c2ff1dba3499a4dfdbf7ecf748862d390ad44654334b35215d44aa7f56bfc"
  },
  "computador": {
-  "codigo": 2,
+  "codigo": 3,
   "arquivo": "RadarSentinel.zip",
-  "sha256": "0d75100b4526195b81a1c29e0d62ce79bbdd8f72380a9a7c9de8cdbbd75a5055"
+  "sha256": "22803c4763eaf2570f5d2c221862a8f7b98083869f1126f3491e9f3f5b9f87ff"
  }
 }
