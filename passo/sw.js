@@ -1,11 +1,3 @@
-/* Com internet, busca a versão nova. Sem internet, usa a cópia guardada. */
-const CACHE = 'passo-a-passo-1.0.0';
-const ARQ = ['./', 'index.html', 'estilo.css', 'conteudo.js', 'desenhos.js', 'guarda.js', 'app.js', 'manifest.webmanifest', 'vozes/lista.json', 'icones/192.png', 'icones/512.png', 'fontes/baloo.woff2', 'fontes/a4.woff2', 'fontes/a7.woff2'];
-self.addEventListener('install', (e) => e.waitUntil((async () => { const c = await caches.open(CACHE); await c.addAll(ARQ.map((a) => new Request(a, { cache: 'reload' }))); try { const l = await (await c.match('vozes/lista.json')).json(); await Promise.all(Object.values(l).map((f) => c.add('vozes/' + f).catch(() => {}))); } catch (x) {} self.skipWaiting(); })()));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('passo-a-passo-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
-/* Outros sistemas do mesmo site podem apagar esta cópia: a cada abertura com internet, repõe o que faltar. */
-const repoe = async () => { const c = await caches.open(CACHE); for (const a of ARQ) if (!(await c.match(a))) await c.add(a).catch(() => {}); try { const l = await (await c.match('vozes/lista.json')).json(); for (const f of Object.values(l)) if (!(await c.match('vozes/' + f))) await c.add('vozes/' + f).catch(() => {}); } catch (x) {} };
-self.addEventListener('fetch', (e) => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  if (e.request.mode === 'navigate') e.waitUntil(repoe());
-  e.respondWith((async () => { const c = await caches.open(CACHE); if (/\.(mp3|woff2)$/.test(u.pathname)) { const g = await c.match(u.pathname); if (g) { const r = e.request.headers.get('range'); if (!r) return g; const b = await g.arrayBuffer(), m = /bytes=(\d+)-(\d*)/.exec(r), i = +m[1], f = m[2] ? +m[2] : b.byteLength - 1; return new Response(b.slice(i, f + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Content-Range': `bytes ${i}-${f}/${b.byteLength}`, 'Accept-Ranges': 'bytes' } }); } }
-    try { const r = await fetch(e.request, { cache: 'no-cache' }); if (r.status === 200) c.put(u.pathname, r.clone()); return r; } catch (x) { return (await c.match(u.pathname)) || (e.request.mode === 'navigate' ? c.match('index.html') : Response.error()); } })()); });
+/* 01/01/2027: mudou para https://rmd-passo.github.io/. Este arquivo antigo se desliga e apaga só a própria cópia. */
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('passo-a-passo-')).map((k) => caches.delete(k)))).then(() => self.registration.unregister()).then(() => self.clients.matchAll()).then((cs) => cs.forEach((c) => c.navigate(c.url)))));
