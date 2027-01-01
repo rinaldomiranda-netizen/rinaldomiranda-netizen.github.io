@@ -1,9 +1,9 @@
 {
  "android": {
-  "codigo": 8,
-  "versao": "1.8",
+  "codigo": 9,
+  "versao": "1.9",
   "arquivo": "RadarSentinel.apk",
-  "sha256": "098bb6a351249bbf3350cb326e2e9db440cd39f88bf2cdbb98e895a5f6e15650"
+  "sha256": "9680ab863c1f6337eda14c0a67d25679acc35ea77eff7afadbae90d3b77a0846"
  },
  "computador": {
   "codigo": 7,
